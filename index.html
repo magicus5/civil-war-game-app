@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Civil War strategy game</title>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="fonts.css"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#29231d"><meta name="robots" content="noindex">
+<style>
+:root{--wal:#29231d;--wal2:#3a3129;--par:#f1e6c8;--dim:#c9b993;--red:#a8382f;--blue:#2f4f7f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--wal);color:var(--par);color-scheme:dark;font:16px/1.45 "Old Standard TT",Georgia,serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh}
+#stage{position:relative;flex:1;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+button{font:inherit;color:inherit;background:var(--wal2);border:1px solid #6a5a45;border-radius:4px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #e8c25a;outline-offset:2px}
+button.on{background:var(--par);color:var(--wal);border-color:var(--par)}
+#zoom{position:absolute;right:10px;top:10px;display:grid;gap:8px}
+#zoom button{width:46px;height:46px;padding:0;font-size:24px;background:rgba(41,35,29,.9)}
+#title{position:absolute;left:10px;top:10px;background:rgba(41,35,29,.9);padding:6px 12px;border-radius:4px;max-width:calc(100% - 80px)}
+#title b{display:block;font-size:18px;line-height:1.2}#title span{font-size:14px;color:var(--dim)}
+#load{position:absolute;inset:auto 0 45% 0;text-align:center;color:#2b2419;font-size:18px}
+#flags{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:4px 4px 3px;border-bottom:1px solid #6a5a45}
+#flags button{border:0;background:none;padding:5px 0 3px;min-height:52px;border-radius:4px;font-size:13px;line-height:1.2;color:var(--dim)}
+#flags button[aria-pressed=true]{background:var(--wal2);color:var(--par)}
+.fl{display:block;width:36px;height:24px;margin:0 auto 3px;box-shadow:0 0 0 1px #0008}
+#page{position:absolute;inset:0;overflow-y:auto;background:var(--wal);padding:16px 16px 28px;touch-action:pan-y}#page[hidden]{display:none}
+#page>div{max-width:640px;margin:0 auto}#page h3,#sheet h3{font-size:18px;margin:18px 0 4px}
+#page .fl{width:66px;height:44px;margin:0 0 10px}#pclose{position:absolute;right:12px;top:12px;width:44px;padding:0;font-size:22px}
+#sheet h2{min-height:42px}#mi::-webkit-slider-runnable-track{background:linear-gradient(90deg,#8fa06f,#4a6fc0)}#mi::-moz-range-track{background:linear-gradient(90deg,#8fa06f,#4a6fc0)}
+.off{display:grid;gap:1px;background:#5a4c3b;border-radius:4px;overflow:hidden}.off div{background:var(--wal);padding:8px 2px}.off small{display:block;font-size:14px;color:var(--dim)}.off b{font-size:17px}.off p{margin:0;font-size:15px}
+details p{padding:0 0 4px 14px;border-left:3px solid #8a7a5c}summary{min-height:44px;display:flex;align-items:center;font-size:15px;color:#cdb163;cursor:pointer}summary::before{content:'+';width:22px;flex:none;font-size:20px}details[open] summary::before{content:'−'}.tr{margin:8px 0}.tr i{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:4px 0}.tr i u{height:9px;border-radius:2px;background:#51452f}.tr i u.y{background:#cdb163}.tr small{font-size:14px;color:var(--dim)}
+#sheet button[aria-pressed=true]{background:var(--par);color:var(--wal)}#bs::-webkit-slider-runnable-track{background:#8a7a5c}
+ul{margin:4px 0 12px;padding-left:20px}li{margin:4px 0}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:68%;overflow-y:auto;background:var(--wal);border-top:3px solid var(--par);padding:14px 16px 18px;touch-action:pan-y}
+#sheet[hidden]{display:none}
+section[hidden]{display:none}
+h2{font-size:23px;line-height:1.15;margin:0 48px 6px 0}p{margin:6px 0 12px}.dim{color:var(--dim);font-size:15px}
+#close{position:absolute;right:10px;top:10px;width:44px;padding:0;font-size:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.sl{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center}.sl button{padding:0;font-size:22px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#7e8f6b,#cdb163,#a8382f)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:linear-gradient(90deg,#7e8f6b,#cdb163,#a8382f)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;background:var(--par);border:3px solid var(--wal2);box-shadow:0 0 0 1px var(--par)}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
+.fx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 4px}.fx b{display:block;font-size:22px;line-height:1.15}.fx span{font-size:14px;color:var(--dim)}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin:8px 0 12px}dt{color:var(--dim)}dd{margin:0;text-align:right}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:8px 0}
+#bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-top:1px solid #6a5a45}#bar button{padding:4px 2px;min-height:48px;font-size:15px;line-height:1.15}#bar button[aria-pressed=true]{background:var(--par);color:var(--wal)}#b-run{border-color:#cdb163}
+button:disabled{opacity:.45;cursor:default}#bar u,.let summary>u{display:inline-block;margin-left:5px;padding:0 6px;border-radius:9px;background:var(--red);color:#fff;text-decoration:none;font-size:14px;line-height:1.35}
+#side{display:block;min-height:44px;margin:2px 0 -2px;padding:0;border:0;background:none;text-align:left;font-size:15px;text-decoration:underline;text-underline-offset:3px;color:#e6cf8d}
+#zoom #snap{font-size:15px}#zoom #snap[aria-pressed=true]{background:var(--par);color:var(--wal)}#stage:has(#run:not([hidden])) #snap{display:none}#toast{position:absolute;left:10px;right:10px;bottom:10px;max-width:620px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--wal);border:1px solid #cdb163;border-radius:4px;padding:8px 8px 8px 14px}#toast[hidden]{display:none}#toast button{flex:none}#hint{position:absolute;left:10px;top:10px;max-width:calc(100% - 80px);background:var(--par);color:#231a12;padding:8px 14px;border-radius:4px;pointer-events:none}#hint[hidden],#stage:has(#hint:not([hidden])) #title{display:none}#title{pointer-events:none}#side{pointer-events:auto}#hint b{display:block;font-size:19px;line-height:1.2}#hint span{font-size:15px}#desk{position:absolute;inset:0;overflow-y:auto;background:var(--wal);padding:16px 16px 32px}#desk[hidden],#run[hidden]{display:none}#dbody{max-width:640px;margin:0 auto}#dclose,#runx{position:absolute;right:12px;top:12px;width:44px;padding:0;font-size:22px;z-index:2}
+#runwrap{position:absolute;left:0;right:0;bottom:0}#runwrap:has(#run[hidden]){display:none}#run{max-height:58vh;overflow-y:auto;background:var(--wal);border-top:3px solid var(--par);padding:14px 16px 18px}#run>*{max-width:640px;margin-left:auto;margin-right:auto}
+#desk h3,#run h3{font-size:20px;margin:22px 0 6px}#run h3{margin-top:12px}.dec{border-top:1px solid #6a5a45;margin-top:18px}
+.opts{display:grid;gap:8px;margin:10px 0}.opts button{text-align:left}.opts button b{display:block}.opts button small{font-size:15px;opacity:.85}.opts+.off{margin-top:12px}.say{font-weight:700;margin:14px 0 6px}
+.off .lead{border-left:4px solid #cdb163;padding-left:10px}.let{border-top:1px solid #6a5a45}.let summary{min-height:62px;color:var(--par);justify-content:space-between;gap:10px}.let summary::before{display:none}.let summary small{display:block;font-size:14px;color:var(--dim)}.let summary b{font-size:18px}.let p{border:0;padding:0 0 6px;font-size:17px}.let button{margin-bottom:14px}
+.news{background:#e9dcb8;color:#231a12;padding:0 12px;margin-top:10px;border:0}.news summary,.news summary small{color:#231a12}
+#dbody>h2+p,#run>h2+p{padding-right:52px}#stage:has(#run:not([hidden])) #sub,#stage:has(#run:not([hidden])) #side{display:none}.rep{padding-left:12px;border-left:3px solid #8a7a5c}.rep.good{border-color:#8fae6b}.rep.bad{border-color:#c8584c}.press{background:#e9dcb8;color:#231a12;padding:12px 14px;font-size:19px;font-style:italic}
+#about{display:block;padding:7px 0 3px;font-size:14px;color:var(--dim)}#stage:has(#run:not([hidden])) #about{display:none}#newver{position:fixed;left:10px;right:10px;top:76px;z-index:50;max-width:620px;margin:auto;display:flex;gap:8px;align-items:center;background:var(--wal);border:1px solid #cdb163;border-radius:4px;padding:8px 8px 8px 14px}#newver span{flex:1}</style></head><body>
+<div id="flags" role="toolbar" aria-label="Diplomacy"></div>
+<div id="stage"><canvas id="c" aria-label="Relief map of the eastern United States with sample armies"></canvas>
+<div id="load">Unrolling the map…</div>
+<div id="title"><b id="month">April 1862</b><span id="sub">Tap a flag or place. Hold for more.</span><button id="side">Reading the mail…</button><a id="about" href="credits.html">Version 30 Dec 2026, e74555</a></div><div id="hint" hidden></div>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="snap" aria-pressed="true" aria-label="Snap to cities and armies">Snap</button></div><div id="toast" role="status" hidden></div>
+<div id="sheet" hidden><button id="close" aria-label="Close panel">×</button>
+<section id="s-army" hidden><h2 id="aname"></h2><p id="atext"></p><dl id="adl"></dl><p class="dim">Positions and strengths are rough samples, not checked history. Railroads are drawn straight between towns for now, and most Northern lines are missing.</p></section>
+<section id="s-reg" hidden><h2 id="rname"></h2><p class="dim" id="rown"></p><p id="rtext"></p><div class="row" id="rgo"></div></section>
+<section id="s-sea" hidden><h2 id="bname"></h2><p class="dim" id="bwho"></p><div class="row"><button id="bu" aria-pressed="true">As the Union</button><button id="bc" aria-pressed="false">As the South</button></div><dl id="bdl"></dl><b id="blab"></b><div class="sl"><button id="b0" aria-label="Less">−</button><input id="bs" type="range" min="0" max="4" step="1" value="2" aria-labelledby="blab"><button id="b1" aria-label="More">+</button></div><p id="bfx"></p><p class="dim">Sample for April 1862. The slider only changes the words for now.</p></section>
+<section id="s-mex" hidden><h2>French control of Mexico</h2><p id="mtext"></p><div class="sl"><button id="mm" aria-label="One month earlier">−</button><input id="mi" type="range" min="0" max="62" step="1" aria-label="Month"><button id="mp" aria-label="One month later">+</button></div><div class="ends"><span>April 1862</span><span>June 1867</span></div><p class="dim">This replays the real war, by the month each state's main city was taken and lost. About ten are estimates. French troops left in March 1867, and Maximilian's own army fell in June. Tap the map to see who holds a place.</p></section>
+</div><div id="page" hidden><button id="pclose" aria-label="Back to the map">×</button><div id="pbody"></div></div>
+<div id="desk" hidden><button id="dclose" aria-label="Back to the map">×</button><div id="dbody"></div></div>
+<div id="runwrap"><button id="runx" aria-label="Look at the map">×</button><div id="run" hidden></div></div></div>
+<div id="bar" role="toolbar" aria-label="This month"><button id="b-mail">Dispatches</button><button id="b-gov">Government</button><button id="b-council">War council</button><button id="b-run">Begin the month</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('c'),cx=cv.getContext('2d',{alpha:false});
+const px=(lat,lon)=>{const r=lat*Math.PI/180;return[((lon+180)/360*256-58)*256,((1-Math.asinh(Math.tan(r))/Math.PI)/2*256-95)*256]};
+// name: [lat, lon, tier, label side]
+const T={Washington:[38.9,-77.03,1],Richmond:[37.54,-77.44,1],Philadelphia:[39.95,-75.16,1],Baltimore:[39.29,-76.61,1],Louisville:[38.25,-85.76,1],Cincinnati:[39.1,-84.51,1],'St. Louis':[38.63,-90.2,1],Memphis:[35.15,-90.05,1],Nashville:[36.16,-86.78,1],'New Orleans':[29.95,-90.07,1],Atlanta:[33.75,-84.39,1],Charleston:[32.78,-79.94,1],Savannah:[32.08,-81.09,2],Mobile:[30.69,-88.04,1],Vicksburg:[32.35,-90.88,1],Chattanooga:[35.05,-85.31,1],Wilmington:[34.23,-77.94,2],Montgomery:[32.37,-86.3,2],Knoxville:[35.96,-83.92,2],Norfolk:[36.85,-76.29,2],Petersburg:[37.23,-77.4,2],Fredericksburg:[38.3,-77.46,2],Lynchburg:[37.41,-79.14,2],Corinth:[34.93,-88.52,2],Cairo:[37,-89.18,2],Raleigh:[35.78,-78.64,2],Columbia:[34,-81.03,2],Augusta:[33.47,-81.97,2],Macon:[32.84,-83.63,2],Jackson:[32.3,-90.18,2],'Baton Rouge':[30.45,-91.19,2],'Little Rock':[34.75,-92.29,2],Harrisburg:[40.27,-76.88,2],Pittsburgh:[40.44,-80,2],Wheeling:[40.06,-80.72,3],Lexington:[38.04,-84.5,2],Galveston:[29.3,-94.8,2],Pensacola:[30.42,-87.22,2],Charlotte:[35.23,-80.84,2],'Jefferson City':[38.58,-92.17,3],Indianapolis:[39.77,-86.16,2],
+Alexandria:[38.8,-77.05,4],'Manassas Junction':[38.75,-77.47,3],Culpeper:[38.47,-78,3],Gordonsville:[38.14,-78.19,3],Charlottesville:[38.03,-78.48,3],Staunton:[38.15,-79.07,3],Winchester:[39.19,-78.16,3],'Harpers Ferry':[39.33,-77.74,3],Martinsburg:[39.46,-77.96,4],Strasburg:[38.99,-78.36,4],'Front Royal':[38.92,-78.19,4],'Mount Jackson':[38.75,-78.64,4],Leesburg:[39.12,-77.56,4],Warrenton:[38.71,-77.8,4],'Aquia Landing':[38.39,-77.32,4],'Hanover Junction':[37.86,-77.46,4],Yorktown:[37.24,-76.51,3],Williamsburg:[37.27,-76.71,4],'Fort Monroe':[37,-76.31,3],'West Point':[37.53,-76.8,4],Burkeville:[37.19,-78.2,4],Danville:[36.59,-79.4,3],Weldon:[36.43,-77.6,3],Goldsboro:[35.38,-77.99,3],Greensboro:[36.07,-79.79,3],Frederick:[39.41,-77.41,3],Hagerstown:[39.64,-77.72,4],Gettysburg:[39.83,-77.23,4],Cumberland:[39.65,-78.76,3],Grafton:[39.34,-80.02,4],Parkersburg:[39.27,-81.56,4],Annapolis:[38.98,-76.49,3],Bristol:[36.6,-82.19,3],'Cumberland Gap':[36.6,-83.67,3],Dalton:[34.77,-84.97,3],Murfreesboro:[35.85,-86.39,3],Stevenson:[34.87,-85.84,4],Decatur:[34.61,-86.98,3],'Pittsburg Landing':[35.15,-88.32,3],'Fort Donelson':[36.49,-87.85,3],'Fort Henry':[36.5,-88.06,4],Columbus:[36.76,-89.1,3],'Island No. 10':[36.46,-89.46,3],'Bowling Green':[36.99,-86.44,3],Perryville:[37.65,-84.95,4],'Jackson, Tenn.':[35.61,-88.81,3],'Holly Springs':[34.77,-89.45,3],Grenada:[33.77,-89.81,3],Meridian:[32.36,-88.7,3],Florence:[34.2,-79.77,3],Boston:[42.36,-71.06,1],'New York':[40.71,-74.01,1],Chicago:[41.88,-87.63,1],Albany:[42.65,-73.75,2],Buffalo:[42.89,-78.88,2],Portland:[43.66,-70.26,2],Detroit:[42.33,-83.05,2],Cleveland:[41.5,-81.69,2],Milwaukee:[43.04,-87.91,2],'St. Paul':[44.95,-93.09,2],Montreal:[45.5,-73.57,1],Quebec:[46.81,-71.21,2],Toronto:[43.65,-79.38,2],'Key West':[24.56,-81.78,2],'St. Augustine':[29.89,-81.31,3],Tampa:[27.95,-82.46,3],Austin:[30.27,-97.74,2],'San Antonio':[29.42,-98.49,2],Halifax:[44.65,-63.57,1],Bermuda:[32.33,-64.75,1],Nassau:[25.06,-77.35,1],Havana:[23.13,-82.38,1],Veracruz:[19.19,-96.13,1],'Mexico City':[19.43,-99.13,1],Puebla:[19.04,-98.2,2],Brownsville:[25.93,-97.49,3],Matamoros:[25.8,-97.56,2],Monterrey:[25.67,-100.31,2],Tampico:[22.23,-97.86,2],Kingston:[17.97,-76.79,2],Columbia_T:[35.61,-87.04,4,'Columbia, Tenn.'],Centralia:[38.53,-89.13,4],Vincennes:[38.68,-87.53,4],Sedalia:[38.7,-93.23,3],Rolla:[37.95,-91.77,3],'Pea Ridge':[36.45,-94.03,3],'Port Hudson':[30.69,-91.27,4],'Roanoke Island':[35.88,-75.67,3],'New Bern':[35.11,-77.04,3]};
+const RR=[['Alexandria','Manassas Junction','Culpeper','Gordonsville','Charlottesville','Lynchburg'],['Richmond','Hanover Junction','Gordonsville'],['Charlottesville','Staunton'],['Richmond','Hanover Junction','Fredericksburg','Aquia Landing'],['Richmond','Petersburg','Weldon','Goldsboro','Wilmington','Florence','Columbia'],['Petersburg','Burkeville','Lynchburg','Bristol','Knoxville','Chattanooga'],['Richmond','Burkeville','Danville'],['Richmond','West Point'],['Manassas Junction','Front Royal','Strasburg','Mount Jackson'],['Harpers Ferry','Winchester'],['Washington','Baltimore','Philadelphia','Harrisburg','Pittsburgh'],['Baltimore','Frederick','Harpers Ferry','Martinsburg','Cumberland','Grafton','Wheeling'],['Grafton','Parkersburg'],['Baltimore','Harrisburg','Hagerstown'],['Norfolk','Weldon','Raleigh','Greensboro','Charlotte','Columbia','Augusta','Atlanta'],['Goldsboro','Raleigh'],['Goldsboro','New Bern'],['Florence','Charleston','Augusta'],['Charleston','Savannah','Macon','Atlanta','Dalton','Chattanooga'],['Dalton','Knoxville'],['Atlanta','Montgomery'],['Chattanooga','Stevenson','Murfreesboro','Nashville','Bowling Green','Louisville','Lexington','Cincinnati'],['Nashville','Columbia_T','Decatur'],['Stevenson','Decatur','Corinth','Memphis'],['Bowling Green','Jackson, Tenn.'],['Columbus','Jackson, Tenn.','Corinth','Meridian','Mobile'],['Jackson, Tenn.','Holly Springs','Grenada','Jackson','New Orleans'],['Memphis','Grenada'],['Vicksburg','Jackson','Meridian'],['Cairo','Centralia','St. Louis'],['Cincinnati','Vincennes','Centralia'],['Indianapolis','Cincinnati'],['Indianapolis','Louisville'],['St. Louis','Jefferson City','Sedalia'],['St. Louis','Rolla'],['Montgomery','Pensacola'],['Mobile','Pensacola']];
+const A=[{n:'Army of the Potomac',s:'U',g:'George B. McClellan',at:[37.1,-76.45],k:100,sup:'Supplied',t:'Landed at Fort Monroe and facing the lines at Yorktown. Fed by sea, so there is no railroad to cut.',r:[[37,-76.2],[37.6,-76.1],[38.3,-76.35],[38.8,-76.42],[39.2,-76.5]]},
+{n:'Army of Northern Virginia',s:'C',g:'Joseph E. Johnston',at:[37.33,-76.85],k:55,sup:'Supplied',t:'Moving down the Peninsula to bar the road to Richmond.',r:['Richmond','West Point']},
+{n:'Valley forces',s:'C',g:'Thomas J. Jackson',at:[38.62,-78.78],k:6,sup:'Strained',t:'Small, tired and a long way from its railhead at Staunton.',r:['Richmond','Hanover Junction','Gordonsville','Charlottesville','Staunton','Mount Jackson']},
+{n:'Shenandoah corps',s:'U',g:'Nathaniel P. Banks',at:[38.98,-78.42],k:20,sup:'Supplied',t:'Holding the lower Valley and watching the gaps.',r:['Baltimore','Frederick','Harpers Ferry','Winchester','Strasburg']},
+{n:'Army of the Tennessee',s:'U',g:'Ulysses S. Grant',at:[35.2,-88.24],k:45,sup:'Supplied',t:'Camped at Pittsburg Landing with the river behind it. Steamboats bring everything it needs.',r:[[35.3,-88.25],[35.65,-88.05],[36.5,-88.05],[37.05,-88.6],[37,-89.18]]},
+{n:'Army of the Ohio',s:'U',g:'Don Carlos Buell',at:[35.75,-87.1],k:35,sup:'Strained',t:'Marching to join Grant along poor roads.',r:['Louisville','Bowling Green','Nashville','Columbia_T']},
+{n:'Army of Mississippi',s:'C',g:'Albert Sidney Johnston',at:[34.98,-88.58],k:44,sup:'Supplied',t:'Gathered at the Corinth rail junction, where two trunk lines cross.',r:['Mobile','Meridian','Corinth']},
+{n:'McDowell’s corps',s:'U',g:'Irvin McDowell',at:[38.8,-77.12],k:30,sup:'Supplied',t:'Kept back in front of Washington.',r:[]},
+{n:'New Orleans garrison',s:'C',g:'Mansfield Lovell',at:[29.98,-90.1],k:3,sup:'Supplied',t:'Militia, mostly, and many of them with shotguns.',r:[]}];
+A.forEach(a=>a.p=px(...a.at));
+for(const k in T){const t=T[k];T[k]={p:px(t[0],t[1]),ll:[t[0],t[1]],z:t[2],l:t[3]||k}}
+const ST=[['VIRGINIA',37.3,-78.9],['NORTH CAROLINA',35.5,-79.4],['SOUTH CAROLINA',33.7,-80.7],['GEORGIA',32.5,-83.3],['ALABAMA',33.1,-86.9],['MISSISSIPPI',33,-89.5],['TENNESSEE',35.75,-86.3],['KENTUCKY',37.45,-85.6],['LOUISIANA',31.2,-92.6],['ARKANSAS',34.9,-92.6],['MISSOURI',38.2,-92.6],['TEXAS',31.4,-98.4],['FLORIDA',28.4,-81.7],['OHIO',40.5,-82.7],['INDIANA',40.4,-86.3],['ILLINOIS',40.4,-89.3],['PENNSYLVANIA',41.2,-77.7],['MARYLAND',39.55,-76.95],['INDIAN TERRITORY',35.4,-97],['KANSAS',38.5,-98.3],['IOWA',42.1,-93.5],['NEW YORK',43,-75.6],['MAINE',45.3,-69.2],['VERMONT',44.3,-72.8],['WISCONSIN',44.5,-89.9],['MICHIGAN',43.7,-84.7],['MINNESOTA',45.9,-94.7],['NEBRASKA TERRITORY',41.6,-99.8],['DAKOTA TERRITORY',45.4,-99.6],['MASSACHUSETTS',42.4,-72.1],['CANADA WEST',45.1,-79],['CANADA EAST',47.6,-73],['NEW BRUNSWICK',46.6,-66.4],['NOVA SCOTIA',44.9,-64.2],['MEXICO',24.3,-101.5],['CUBA',21.9,-79.2],['BAHAMAS',24.1,-75.6],['JAMAICA',17.9,-77.3],['HAITI',18.9,-72.4],['ATLANTIC OCEAN',34,-70],['GULF OF MEXICO',25.4,-90]].map(s=>({l:s[0],p:px(s[1],s[2])}));
+// flags as they stood in April 1862
+const star=(x,y,q,c='#fff')=>{let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?q*.4:q;d+=(i?'L':'M')+(x+k*Math.cos(a)).toFixed(2)+' '+(y+k*Math.sin(a)).toFixed(2)}return`<path d="${d}z" fill="${c}"/>`};
+const R=(x,y,w,h,c)=>`<path d="M${x} ${y}h${w}v${h}h${-w}z" fill="${c}"/>`,TRI=(a,b,c)=>R(0,0,10,20,a)+R(10,0,10,20,b)+R(20,0,10,20,c);
+const FL={us:(()=>{let o=R(0,0,30,20,'#f6f2e6');for(let i=0;i<13;i+=2)o+=R(0,i*20/13,30,20/13,'#b3282d');o+=R(0,0,13,140/13,'#233a6e');[7,7,6,7,7].forEach((n,j)=>{for(let i=0;i<n;i++)o+=star(1.3+i*10.4/(n-1),1.5+j*1.95,.75)});return o})(),
+cs:(()=>{let o=R(0,0,30,20,'#b3282d')+R(0,6.67,30,6.66,'#f6f2e6')+R(0,0,13,13.33,'#233a6e')+star(6.5,6.7,1.3);for(let i=0;i<12;i++){const a=i*Math.PI/6;o+=star(6.5+4.6*Math.sin(a),6.7-4.6*Math.cos(a),1.1)}return o})(),
+br:R(0,0,30,20,'#233a6e')+'<path d="M0 0L30 20M30 0L0 20" stroke="#f6f2e6" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#b3282d" stroke-width="1.4"/><path d="M15 0V20M0 10H30" stroke="#f6f2e6" stroke-width="6.6"/><path d="M15 0V20M0 10H30" stroke="#b3282d" stroke-width="4"/>',
+fr:TRI('#27408b','#f6f2e6','#b3282d'),ru:R(0,0,30,6.67,'#1d1a18')+R(0,6.67,30,6.67,'#e3b23c')+R(0,13.33,30,6.67,'#f6f2e6'),es:R(0,0,30,20,'#b3282d')+R(0,5,30,10,'#e3b23c'),
+mx:TRI('#2c6e49','#f6f2e6','#b3282d')+'<path d="M12.6 9.2q1-2.6 2.6-1.2 1.8-1 2.2 1-.6 2.6-2.4 2.6-1.8 0-2.4-2.4z" fill="#6b4a22"/><path d="M12.4 12.6q2.6 1.6 5.2 0" stroke="#2c6e49" fill="none" stroke-width=".7"/>'};
+const svg=f=>`<svg class="fl" viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">${FL[f]}</svg>`;
+// sample diplomacy text, April 1862. at = place names that can be opened from the page
+const TW=[['Dealings between the sides',3,'Strained but workable. Some prisoners go home by local agreement, and a general exchange is under discussion. Harsh war policy lowers this. If it breaks down, trade, truces and talks are refused.']];
+const CO={us:{s:'Union',n:'United States',st:'At war. It treats the Confederacy as a rebellion, not a country.',m:['Battles, and how weary each state has grown','The elections of 1862 and 1864','The border states and the question of emancipation'],d:['Exchange prisoners','Offer trade through the lines','Send a secret peace feeler','Open formal talks, with or without a mediator'],tr:TW,at:[]},
+cs:{s:'South',n:'Confederate States',st:'At war. It seeks recognition abroad and independence at home.',m:['Battles, and how weary each state has grown','Governors who resist Richmond','Hope of help from Europe'],d:['Exchange prisoners','Offer trade through the lines','Send a secret peace feeler','Open formal talks, with or without a mediator'],tr:TW,at:[]},
+br:{s:'Britain',n:'Great Britain',st:'Neutral since May 1861. Watching the battlefield.',m:['Confederate victories','Cotton for the mills, and wheat from the North','Slavery, and what the war is seen to be about','Incidents at sea and the safety of Canada'],d:['Press for recognition, or warn against it','Protest ships built in British yards','Ask London to mediate'],tr:[['Cotton at the mills',3,'Shrinking. Middling Orleans rose from 7¾ to 11¾ pence a pound between June and December 1861'],['Tension with the Union',2,'Easing since the Trent envoys were released'],['Leaning toward the South',2,'Waiting for a decisive battle']],at:['Halifax','Nassau','Bermuda','Montreal']},
+fr:{s:'France',n:'French Empire',st:'Neutral. Its troops are in Mexico, and it would rather act with Britain than alone.',m:['What Britain does','How the war in Mexico goes','Cotton'],d:['Back or oppose the French in Mexico','Seek a loan or ships','Propose joint mediation'],tr:[['Cotton at the mills',2,'Short, with distress in the mill towns'],['Tension with the Union',2,'Mexico may raise it'],['Leaning toward the South',3,'But it will not move without Britain']],at:['Veracruz'],mex:1},
+ru:{s:'Russia',n:'Russian Empire',st:'Friendly to the Union, and wary of Britain and France.',m:['Rivalry with Britain and France','Trouble in Poland','A strong United States to balance Britain'],d:['Ask it to refuse joint mediation','Invite its fleet to winter in your ports','Ask it to mediate alone'],at:[]},
+es:{s:'Spain',n:'Kingdom of Spain',st:'Neutral. It holds Cuba and Puerto Rico, and has lately taken back Santo Domingo.',m:['The safety of Cuba','What Britain and France do','Unrest in Santo Domingo'],d:['Ask for port rights, or complain about them','Offer guarantees over Cuba'],at:['Havana']},
+mx:{s:'Mexico',n:'Mexican Republic',st:'Invaded. Britain and Spain are leaving, and France means to stay.',m:['How far the French have advanced','Who will send arms or money','Trade across the Rio Grande'],d:['Support Juárez, openly or quietly','Trade across the border','Stay out of it'],at:['Mexico City','Matamoros'],mex:1}};
+let RG,PLACE,FA,WD,ok;const walks=new Map();
+// what the month needs from the map
+window.game={A,T,px,view:p=>scr(p),map:(x,y)=>[V.x+(x-vw/2)/V.s,V.y+(y-vh/2)/V.s],get scale(){return V.s},ready:new Promise(r=>ok=r),get box(){return[X0,Y0,W,H]},redraw:()=>dirty=true,ll:p=>LL(p[0],p[1]),go:(a,o,z,open)=>{goTo(px(a,o),z);if(!open)V.y+=vh*.33/V.s;clamp()},quiet:()=>{$('page').hidden=true;mark('');if(mon)setM(0);show('')},
+ soldier(c,s,x,y,z){const sp=SP[s];c.globalAlpha=.95;for(const q of[-8,8])c.drawImage(sp,x-15*z+q,y-38*z,30*z,44*z);c.globalAlpha=1},
+ // move an army on the map: at once, or marching along a path
+ walk(a,to,slow,path){walks.delete(a);if(!slow||matchMedia('(prefers-reduced-motion:reduce)').matches){a.p=to;dirty=true;return}if(Math.hypot(a.p[0]-to[0],a.p[1]-to[1])<1)return;const P=path?.length>1?[a.p,...path.slice(1),to]:[a.p,to],D=[0];for(let i=1;i<P.length;i++)D.push(D[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));walks.set(a,{P,D,t0:performance.now(),ms:1500})},
+ ground(g){const land=[...Object.values(GS),...Object.values(MX)];travel.init({X0,Y0,W,H,px,land,towns:Object.values(T).map(t=>t.p).concat(A.map(a=>a.p)),rough:g.rough,held:g.held,south:L.cs,rail:L.rr,rivers:[L.r0,L.r1]})}};
+const walkOn=t=>{for(const[a,w]of walks){const q=Math.min(1,(t-w.t0)/w.ms),e=q*q*(3-2*q)*w.D.at(-1);let i=1;while(i<w.D.length-1&&w.D[i]<e)i++;const f=(e-w.D[i-1])/((w.D[i]-w.D[i-1])||1),[x,y]=w.P[i-1],[u,v]=w.P[i];a.p=[x+(u-x)*f,y+(v-y)*f];dirty=true;if(q==1)walks.delete(a)}};
+const SN={AL:'Alabama',AR:'Arkansas',CO:'Colorado Territory',CT:'Connecticut',DC:'District of Columbia',DE:'Delaware',FL:'Florida',GA:'Georgia',IA:'Iowa',IL:'Illinois',IN:'Indiana',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',MA:'Massachusetts',MD:'Maryland',ME:'Maine',MI:'Michigan',MN:'Minnesota',MO:'Missouri',MS:'Mississippi',MT:'Dakota Territory',NC:'North Carolina',ND:'Dakota Territory',NE:'Nebraska Territory',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico Territory',NY:'New York',OH:'Ohio',OK:'Indian Territory',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'Dakota Territory',TN:'Tennessee',TX:'Texas',VA:'Virginia',VT:'Vermont',WI:'Wisconsin',WV:'Virginia',WY:'Nebraska Territory'};
+let mon=0;const MO='January February March April May June July August September October November December'.split(' '),mname=m=>MO[(m+3)%12]+' '+(1862+Math.floor((m+3)/12));
+const cl01=v=>Math.max(0,Math.min(1,v)),hold=n=>{const a=FA[n||'Yucatán'];return a?Math.max(n=='Veracruz'&&mon<a[1]?.45:0,cl01((mon-a[0]+3)/3))*cl01(1-(mon-a[1]+1)/2):0}; // 0 Mexican, 1 French
+const CS='VA WV NC SC GA FL AL MS LA TX AR TN'.split(' '),BD='KY MO MD DE'.split(' '),TR='ND SD NE CO WY MT NM OK'.split(' ');
+let pad=0,MX={},GS={},base,core,X0=-1024,Y0=-1792,W=8192,H=7168,ISL=[],L={},vw=1,vh=1,D=1,V={x:3700,y:1230,s:.55},sel=null,dirty=true,ready=false,tick=[];
+const minS=()=>Math.min(Math.max(vw/W,vh/H),Math.max(vw/W,.1)),MAX=2.8;
+const clamp=()=>{V.s=Math.min(MAX,Math.max(minS(),V.s));const a=vw/2/V.s,b=vh/2/V.s;V.x=a*2>W?X0+W/2:Math.min(X0+W-a,Math.max(X0+a,V.x));V.y=b*2>H?Y0+H/2:Math.min(Y0+H-b+pad/V.s,Math.max(Y0+b,V.y));dirty=true};
+const size=()=>{const r=cv.getBoundingClientRect();vw=r.width;vh=r.height;D=Math.min(3,devicePixelRatio||1);cv.width=Math.round(vw*D);cv.height=Math.round(vh*D);clamp()};
+const line=(P,a,close)=>{P.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)P.lineTo(a[i],a[i+1]);if(close)P.closePath()};
+const rpts=r=>r.map(q=>typeof q=='string'?T[q].p:px(q[0],q[1]));
+const F='"Old Standard TT",Georgia,serif';
+const scr=p=>[(p[0]-V.x)*V.s+vw/2,(p[1]-V.y)*V.s+vh/2];
+// one soldier per side, drawn once at high size and reused
+const SP={};for(const[k,coat,leg,hat]of[['U','#27457a','#6f8fb5','#1d3157'],['C','#84837a','#9a8a6a','#6d6c64']]){const c=SP[k]=document.createElement('canvas');c.width=120;c.height=176;const g=c.getContext('2d');g.scale(4,4);g.lineCap='round';g.lineJoin='round';const pl=(a,w,s)=>{g.beginPath();a.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.lineWidth=w;g.strokeStyle=s;g.stroke()},go=o=>{
+ pl([[14,27],[10,33],[8,39]],4.2+o,o?'#1c140d':leg);pl([[15,27],[19,32],[19,39]],4.2+o,o?'#1c140d':leg);pl([[8,40],[10.5,40.4]],2.6+o,'#1c140d');pl([[19,40],[22,40.4]],2.6+o,'#1c140d');
+ pl([[14.5,16],[14.5,26]],7.5+o,o?'#1c140d':coat);pl([[13,28],[17,28]],4+o,o?'#1c140d':coat);
+ if(!o){pl([[11.5,24.5],[18,24.5]],1.3,'#1c140d');pl([[11.8,14.5],[17.6,23.5]],1.1,'#efe2bd')}
+ pl([[8.5,14.5],[8.5,20]],3.4+o,o?'#1c140d':'#3c332a');
+ pl([[21.6,3],[17.5,24]],1.5+o,o?'#1c140d':'#6b4426');if(!o)pl([[21.6,3],[22.4,-1]],.8,'#e9e9e2');
+ pl([[14.5,15.5],[18.5,20],[20,14.5]],2.8+o,o?'#1c140d':coat);if(!o)pl([[20,14.4],[20.1,14]],2.4,'#e0b48c');
+ pl([[15,9.6],[15.4,9.8]],5.4+o,o?'#1c140d':'#e0b48c');pl([[12.8,6.6],[16.6,6.4]],3.4+o,o?'#1c140d':hat);pl([[17,8],[19.2,8.4]],1.2+o,'#1c140d')};go(1.6);go(0)}
+function draw(){
+ const s=V.s,k=1/s;cx.setTransform(D*s,0,0,D*s,D*(vw/2-V.x*s),D*(vh/2-V.y*s));
+ cx.imageSmoothingQuality='medium';cx.fillStyle='#29231d';cx.fillRect(V.x-vw/s,V.y-vh/s,2*vw/s,2*vh/s);cx.save();cx.beginPath();cx.rect(X0,Y0,W,H);cx.clip();
+ const pic=(im,ox,oy,w0,h0,q)=>{const x0=Math.max(ox,V.x-vw/2/s),y0=Math.max(oy,V.y-vh/2/s),w=Math.min(ox+w0-x0,vw/s),h=Math.min(oy+h0-y0,vh/s);if(w>0&&h>0)cx.drawImage(im,(x0-ox)/q,(y0-oy)/q,w/q,h/q,x0,y0,w,h)};
+ pic(base,X0,Y0,W,H,2);if(s>.3)pic(core,0,0,4608,3328,1);
+ cx.globalCompositeOperation='multiply';cx.fillStyle='#d2dbe6';cx.fill(L.us);cx.fillStyle='#f2ddd2';cx.fill(L.cs);cx.fillStyle='#f3e6b9';cx.fill(L.bd);cx.fillStyle='#efd6da';cx.fill(L.br);cx.fillStyle='#ead9a4';cx.fill(L.es);for(const n in MX){const h=hold(n),c=[217,227,204].map((v,i)=>Math.round(v+([196,210,238][i]-v)*h));cx.fillStyle=`rgb(${c})`;cx.fill(MX[n]);if(h){cx.globalCompositeOperation='source-over';cx.fillStyle=`rgba(72,112,205,${.42*h})`;cx.fill(MX[n]);cx.globalCompositeOperation='multiply'}}cx.globalCompositeOperation='source-over';
+ if(V.y-vh/2/s<200||V.y+vh/2/s>2900){cx.save();cx.clip(L.lk);pic(base,X0,Y0,W,H,2);cx.restore()}
+ cx.lineJoin=cx.lineCap='round';
+ cx.strokeStyle='#5f8791';
+ if(s>1.1){cx.lineWidth=.8*k;cx.stroke(L.r3)}
+ if(s>.5){cx.lineWidth=1.1*k;cx.stroke(L.r2)}
+ cx.lineWidth=(s>.6?1.8:1)*k;cx.stroke(L.r1);cx.strokeStyle='#4b7783';cx.lineWidth=(s>.6?3:1.8)*k;cx.stroke(L.r0);
+ cx.strokeStyle='rgba(70,50,35,.65)';cx.lineWidth=1.3*k;cx.setLineDash([7*k,3*k,1.5*k,3*k]);cx.stroke(L.bo);cx.setLineDash([]);cx.lineWidth=2*k;cx.stroke(L.na);
+ if(s>.3){cx.strokeStyle='#2b2018';cx.lineWidth=(s>.8?2.6:1.5)*k;cx.stroke(L.rr);if(s>.8){cx.strokeStyle='#efe2bd';cx.lineWidth=1.2*k;cx.setLineDash([5*k,5*k]);cx.stroke(L.rr);cx.setLineDash([])}}
+ if(sel){const P=new Path2D();rpts(sel.r).forEach((q,i)=>i?P.lineTo(...q):P.moveTo(...q));P.lineTo(...sel.p);cx.strokeStyle='rgba(255,246,214,.95)';cx.lineWidth=9*k;cx.stroke(P);cx.strokeStyle=sel.sup=='Supplied'?'#3f7a3a':'#c07a12';cx.lineWidth=5*k;cx.stroke(P)}
+ window.campaign?.paint(cx,k);cx.restore();cx.setTransform(D,0,0,D,0,0);
+ const B=[],hit=(x,y,w,h)=>{for(const b of B)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return 1;B.push([x,y,w,h])};
+ // armies first: they keep their place
+ cx.textBaseline='middle';
+ for(const a of A)a.xy=scr(a.p);
+ for(let q=0;q<8;q++)for(const a of A)for(const b of A){if(a==b)continue;const dx=b.xy[0]-a.xy[0],dy=b.xy[1]-a.xy[1],ox=56-Math.abs(dx),oy=62-Math.abs(dy);if(ox>0&&oy>0){if(ox<oy){const m=ox/2*(dx<0?-1:1);a.xy[0]-=m;b.xy[0]+=m}else{const m=oy/2*(dy<0?-1:1);a.xy[1]-=m;b.xy[1]+=m}}}
+ for(const a of A)B.push([a.xy[0]-28,a.xy[1]-38,56,62]);
+ cx.textAlign='left';const mz=s<.17?0:s<.33?1:s<.75?2:s<1.5?3:4;
+ for(let z=1;z<=mz;z++)for(const n in T){const t=T[n];if(t.z!=z)continue;const[x,y]=scr(t.p);if(x<-90||y<-20||x>vw+10||y>vh+20)continue;
+  const f=z==1?16:z==2?15:14;cx.font=(z<3?'700 ':'')+f+'px '+F;const w=t.w??=cx.measureText(t.l).width;
+  let ok=0,tx,ty;for(const[dx,dy]of[[7,0],[-w-7,0],[-w/2,-14],[-w/2,14]]){tx=x+dx;ty=y+dy;if(tx>1&&!hit(tx-2,ty-f/2,w+4,f)){ok=1;break}}
+  cx.fillStyle='#2b2018';cx.beginPath();cx.arc(x,y,z==1?4:z==2?3.2:2.5,0,7);cx.fill();cx.strokeStyle='#f6ecd0';cx.lineWidth=1;cx.stroke();
+  if(ok){cx.strokeStyle='rgba(246,236,208,.85)';cx.lineWidth=3;cx.strokeText(t.l,tx,ty);cx.fillStyle='#231a12';cx.fillText(t.l,tx,ty)}}
+ if(s<1.6&&s>.17){cx.textAlign='center';cx.font='italic 17px '+F;cx.letterSpacing='3px';for(const t of ST){const[x,y]=scr(t.p),w=t.w??=cx.measureText(t.l).width;if(!hit(x-w/2,y-9,w,18)){cx.fillStyle='rgba(75,45,30,.75)';cx.fillText(t.l,x,y)}}cx.letterSpacing='0px'}
+ cx.textBaseline='middle';
+ for(const a of A){const[x,y]=a.xy;{const[u,v]=scr(a.p);if(Math.hypot(u-x,v-y)>12){cx.strokeStyle='#2b2018';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(u,v);cx.stroke()}}if(x<-60||y<-60||x>vw+60||y>vh+60)continue;
+  const n=a.k<15?1:a.k<60?2:3,sp=SP[a.s],w=30,h=44;if(a.pool){for(const q of[-9,9]){cx.beginPath();cx.moveTo(x+q,y-24);cx.lineTo(x+q+13,y+4);cx.lineTo(x+q-13,y+4);cx.closePath();cx.fillStyle='#efe6cd';cx.fill();cx.strokeStyle='#2b2018';cx.lineWidth=1.6;cx.stroke();cx.beginPath();cx.moveTo(x+q,y-20);cx.lineTo(x+q+4,y+4);cx.lineTo(x+q-4,y+4);cx.closePath();cx.fillStyle=a.s=='U'?'#27457a':'#84837a';cx.fill()}}else for(let q=0;q<n;q++)cx.drawImage(sp,x-w/2+(q-(n-1)/2)*12,y-h+6+(q%2)*2,w,h);
+  cx.font='700 15px '+F;cx.textAlign='center';const l=a.k+',000',lw=cx.measureText(l).width+10;cx.fillStyle=a.s=='U'?'#26416d':'#5d5c55';cx.fillRect(x-lw/2,y+5,lw,19);cx.strokeStyle=a==sel?'#ffe9a8':'#f1e6c8';cx.lineWidth=a==sel?3:1.2;cx.strokeRect(x-lw/2,y+5,lw,19);cx.fillStyle='#fff8e2';cx.fillText(l,x,y+15)}
+ window.campaign?.over(cx,scr);
+}
+let last=0,fps=[];const loop=t=>{if(walks.size)walkOn(t);if(ready&&dirty){dirty=false;draw();if(t-last<200)fps.push(t-last);if(fps.length>600)fps.shift()}last=t;if(anim)anim(t);requestAnimationFrame(loop)};let anim=null;
+// gestures
+const P=new Map();let grab=null,pressed=null,dragging=false,lift=0,fx=0,fy=0;const armyAt=(x,y)=>{let b=null,bd=38;for(const a of A){if(!a.xy)continue;const d=Math.hypot(a.xy[0]-x,a.xy[1]-8-y);if(d<bd){bd=d;b=a}}return b},pull=()=>campaign.drag(V.x+(fx-vw/2)/V.s,V.y+(fy-lift-vh/2)/V.s,fx,fy-lift),letGo=ok=>{if(!dragging)return;dragging=false;anim=null;cv.style.cursor='';campaign.drop(ok)};let g=null,moved=0,vel=[0,0],lt=0,lp=0,held=false,wait=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.offsetX,e.offsetY]);clearTimeout(lp);if(P.size>1){letGo(false);grab=null}if(P.size==1){moved=0;held=false;pressed=null;const w=armyAt(e.offsetX,e.offsetY);grab=e.button!=2&&w&&window.campaign?.can(w)?w:null;lift=e.pointerType=='mouse'?0:38;const x=e.offsetX,y=e.offsetY;if(e.button==2){held=true;region(x,y)}else lp=setTimeout(()=>{if(P.size==1&&moved<6){if(grab){pressed=grab;navigator.vibrate?.(15);return}held=true;navigator.vibrate?.(15);region(x,y)}},480)}anim=null;g=null});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),n=[e.offsetX,e.offsetY];
+ if(P.size==1){const dx=n[0]-o[0],dy=n[1]-o[1];if(held)return;if(dragging){fx=n[0];fy=n[1];P.set(e.pointerId,n);pull();return}if(moved<9){if(Math.hypot(dx,dy)<9)return;moved=99;clearTimeout(lp);if(grab){dragging=true;cv.style.cursor='grabbing';fx=n[0];fy=n[1];P.set(e.pointerId,n);campaign.start(grab);pull();anim=()=>{const q=(v,m)=>v<46?v-46:v>m-46?v-m+46:0,a=q(fx,vw),c=q(fy-lift*.5,vh);if(a||c){V.x+=a*.22/V.s;V.y+=c*.22/V.s;clamp();pull()}};return}}V.x-=dx/V.s;V.y-=dy/V.s;vel=[dx,dy];P.set(e.pointerId,n);clamp()}
+ else{P.set(e.pointerId,n);moved=99;vel=[0,0];const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(g){zoomAt(m[0],m[1],d/g.d);V.x-=(m[0]-g.m[0])/V.s;V.y-=(m[1]-g.m[1])/V.s;clamp()}g={d,m}}});
+const up=e=>{if(!P.delete(e.pointerId))return;clearTimeout(lp);g=null;if(P.size==0){if(dragging){letGo(e.type=='pointerup');vel=[0,0];keep();return}if(held);else if(pressed&&moved<9)campaign.press(pressed);else if(moved<6&&e.type=='pointerup')tap(e.offsetX,e.offsetY);else if(Math.hypot(...vel)>4){let v=vel;anim=()=>{v=v.map(q=>q*.92);V.x-=v[0]/V.s;V.y-=v[1]/V.s;clamp();if(Math.hypot(...v)<.4)anim=null}}vel=[0,0];keep()}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function zoomAt(x,y,f){const mx=V.x+(x-vw/2)/V.s,my=V.y+(y-vh/2)/V.s;V.s=Math.min(MAX,Math.max(minS(),V.s*f));V.x=mx-(x-vw/2)/V.s;V.y=my-(y-vh/2)/V.s;clamp()}
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*.0015))},{passive:false});
+const glide=f=>{const s1=Math.min(MAX,Math.max(minS(),V.s*f));anim=()=>{const q=s1/V.s;zoomAt(vw/2,vh/2,Math.pow(q,.22));if(Math.abs(q-1)<.01){anim=null;keep()}}};
+$('zin').onclick=()=>glide(1.7);$('zout').onclick=()=>glide(1/1.7);
+function tap(x,y){const now=performance.now();const b=armyAt(x,y);
+ clearTimeout(wait);if(b&&window.campaign?.can(b))campaign.tap(b);else if(b){sel=b;$('aname').textContent=b.n;$('atext').textContent=b.t;const dl=$('adl');dl.textContent='';for(const[k,v]of[['Commander',b.g],['Strength','about '+b.k+',000'],['Supply',b.sup]]){const a=document.createElement('dt'),c=document.createElement('dd');a.textContent=k;c.textContent=v;dl.append(a,c)}show('army')}
+ else{if(now-lt<320)zoomAt(x,y,1.8);else{const q=at(x,y);wait=setTimeout(()=>q.sea!==undefined?sea(q.sea):q[0]&&!q[3]?page(q[0]):account(q),330)}sel=null}lt=now;dirty=true}
+function show(s){if(s)window.campaign?.hide();$('sheet').hidden=!s;for(const q of document.querySelectorAll('#sheet section'))q.hidden=q.id!='s-'+s;if(s!='army')sel=null;$('sheet').scrollTop=0;pad=s?$('sheet').offsetHeight:0;clamp();dirty=true}
+// closing steps back to the Mexican replay if one is running
+const back=()=>{if(!mon)return show('');if(!$('s-mex').hidden&&!$('sheet').hidden){setM(0);show('')}else{show('mex');setM(mon)}};
+$('close').onclick=back;
+// what lies under a point: [country, name, text, state kind], or {sea: station}
+const LL=(X,Y)=>[Math.atan(Math.sinh(Math.PI*(1-2*(Y/256+95)/256)))*180/Math.PI,(X/256+58)/256*360-180];
+const frOr=(q,h)=>h>0?['fr',q[1],(h>.9?'Held by the French and their Mexican allies. ':'French columns hold some of the towns. ')+q[2]]:q;
+function at(x,y){return atW(V.x+(x-vw/2)/V.s,V.y+(y-vh/2)/V.s,V.s)}
+function atW(X,Y,s){const inn=p=>cx.isPointInPath(p,X,Y);cx.setTransform(1,0,0,1,0,0);const[lat,lon]=LL(X,Y);
+ let near=null,nd=18;for(const k in PLACE){const q=T[k].p,d=Math.hypot(q[0]-X,q[1]-Y)*s;if(d<nd){nd=d;near=PLACE[k]}}
+ if(near)return WD.cityState[near]?frOr(RG[near],hold(WD.cityState[near])):RG[near];
+ // simplified outlines overlap a little: whatever looks blue counts as French
+ for(const n of Object.keys(MX).filter(n=>inn(MX[n])).sort((a,b)=>hold(b)-hold(a))){const h=hold(n);return frOr(['mx',(n||'Yucatán').replace('Distrito Federal','Mexico City').replace('Quintana Roo','Yucatán'),h>0?'':'Held by the Mexican Republic.'],h)}
+ if(lat>41&&inn(L.lk))return RG.lak;
+ if(inn(GS.CAN))return RG[lon>-69&&lat<48.2?'hal':lon<-89&&lat>48?'rup':'can'];
+ for(const k in WD.lands)if(GS[k]&&inn(GS[k]))return RG[WD.lands[k]];
+ for(const q in GS)if(q.length==2&&inn(GS[q])){const c=CS.includes(q),b=BD.includes(q),o=TR.includes(q);return[c?'cs':'us',SN[q],o?'A territory, far from the main fighting.':'This account will show the state’s mood, its war weariness, its governor, and the men and supplies it can still give. Each state keeps its own.',c?'Confederate state':b?'Border state':o?'Territory':'Union state']}
+ let k0=null,k1=16;for(const[k,a,b]of ISL){const d=Math.hypot(a-X,b-Y)*s;if(d<k1){k1=d;k0=k}}if(k0)return RG[WD.lands[k0]]; // specks are hard to hit
+ return{sea:lon<-87&&lat>21?'wg':lon<-81.2&&lat>23.8&&lat<31?'eg':lon<-70&&lat>25&&lat<=33.8?'sa':lon<-70&&lat>33.8&&lat<39?'na':''}}
+let bz='',bside='us';
+function sea(z){bz=z;clearTimeout(wait);const q=WD.stations[z],u=bside=='us';$('bu').setAttribute('aria-pressed',u);$('bc').setAttribute('aria-pressed',!u);
+ $('bname').textContent=q?(u?'Blockade: ':'Blockade running: ')+q[2]:u?'The blockade':'Running the blockade';$('bwho').textContent=q?q[0]+', under '+q[1]:'All four stations. Tap the sea near a Southern coast for one of them.';
+ const dl=$('bdl');dl.textContent='';for(const[a,b]of q?q[3]:Object.values(WD.stations).map(v=>[v[2],v[3].map(w=>w[0]).join(', ')])){const c=document.createElement('dt'),d=document.createElement('dd');c.textContent=a;d.textContent=b;dl.append(c,d)}
+ $('blab').textContent=u?'Ships on station here':'How much to risk';slide(+$('bs').value);show('sea')}
+function slide(v){$('bs').value=v=Math.max(0,Math.min(4,v));$('bfx').textContent=(bside=='us'?['A token watch. Most runners get through, and foreign powers may call it a blockade in name only.','A thin line. Slow ships are caught.','A steady watch. Losses rise and so do prices in the South.','A tight watch. Only fast steamers try it. Other coasts are thinner for it.','Everything you can spare. This coast nearly closes, and others open.']:['Only safe cargoes on dark nights. Few losses, few goods.','Careful runs. Arms come in slowly.','A steady trade. Some ships are lost each month.','Bold runs. More arms and medicine, and more ships taken.','Every ship, every night. Much gets in at first, and ships and pilots run out.'])[v]}
+$('bs').oninput=e=>slide(+e.target.value);$('b0').onclick=()=>slide(+$('bs').value-1);$('b1').onclick=()=>slide(+$('bs').value+1);$('bu').onclick=()=>{bside='us';sea(bz)};$('bc').onclick=()=>{bside='cs';sea(bz)};
+const btn=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=f;return b};
+function region(x,y){const q=at(x,y);q.sea!==undefined?sea(q.sea):account(q)}
+function account(q){clearTimeout(wait);$('page').hidden=true;mark('');$('rname').textContent=q[1];$('rown').textContent=q[3]||(q[0]?CO[q[0]].n:'Independent');$('rtext').textContent=q[2];const g=$('rgo');g.textContent='';if(q[0])g.append(btn('Talks with '+(q[0]=='cs'?'the South':q[0]=='us'?'the Union':CO[q[0]].s),()=>page(q[0])));if(MX[q[1]]||q[1]=='Mexico City'||q[1]=='Matamoros')g.append(btn('French advance',mexico));show('reg')}
+const goTo=(p,s)=>{V.s=Math.max(s,minS());V.x=p[0];V.y=p[1]+pad/2/V.s;clamp();keep()};
+function mark(k){for(const b of $('flags').children)b.setAttribute('aria-pressed',b.dataset.k==k)}
+function page(k){if(!$('page').hidden&&$('page').dataset.k==k){$('page').hidden=true;mark('');return mon?back():0}window.campaign?.hide();show('');const c=CO[k],b=$('pbody'),li=a=>'<ul>'+a.map(q=>'<li>'+q+'</li>').join('')+'</ul>';mark(k);$('page').dataset.k=k;
+ const d=WD.countries[k],row=o=>`<div><small>${o.office}</small><b>${o.name}</b><p>${o.does}</p>${o.go?`<details><summary>Can he be replaced?</summary><p>${o.go}</p></details>`:''}</div>`,off=s=>'<div class="off">'+d.offices.filter(o=>(o.side=='opp')==s).map(row).join('')+'</div>';
+ b.innerHTML=svg(k)+`<h2>${c.n}</h2><p>${c.st}</p>`+(c.tr?'<h3>Where things stand</h3>'+c.tr.map(([n,v,w])=>`<div class="tr">${n}<i>${[1,2,3,4,5].map(i=>`<u class="${i<=v?'y':''}"></u>`).join('')}</i><small>${w}</small></div>`).join(''):'')+`<h3>What moves it</h3>${li(c.m)}<h3>What you might do</h3>${li(c.d)}`
+ +(d.council?`<h3>Ask the cabinet</h3><p><i>${d.council.q}</i></p>`+'<div class="off">'+d.council.say.map(([n,w])=>`<div><b>${n}</b><p>${w}</p></div>`).join('')+`</div><p class="dim">${d.council.note}</p>`:'')+'<h3>In office</h3>'+off(false)+(d.offices.some(o=>o.side=='opp')?'<h3>Opposition and critics</h3>'+off(true):'');
+ if(c.at.length||c.mex){b.insertAdjacentHTML('beforeend','<h3>Where it matters</h3>');const w=document.createElement('div');w.className='row';for(const n of c.at)w.append(btn(RG[PLACE[n]][1],()=>{const h=WD.cityState[PLACE[n]];account(h?frOr(RG[PLACE[n]],hold(h)):RG[PLACE[n]]);goTo(T[n].p,.4)}));if(c.mex)w.append(btn('French advance in Mexico',mexico));b.append(w)}
+ b.insertAdjacentHTML('beforeend','<p class="dim">Sample text for April 1862. Bars and choices are not real yet.</p>');$('page').hidden=false;$('page').scrollTop=0}
+$('pclose').onclick=()=>page($('page').dataset.k);
+function mexico(){$('page').hidden=true;mark('');show('mex');setM(mon);goTo(px(21.2,-98.2),Math.max(.2,vw/2100))}
+function setM(v){mon=Math.max(0,Math.min(62,v));$('mi').value=mon;$('month').textContent=mname(mon);let n=0;for(const k in MX)if(k&&hold(k)>.9)n++;$('mtext').textContent=mname(mon)+'. '+(n?`French or Imperial forces hold ${n} of the ${Object.keys(MX).filter(k=>k).length} states on this map.`:mon<20?'The French hold little beyond the road from Veracruz.':'The empire has fallen.');dirty=true}
+$('mi').oninput=e=>setM(+e.target.value);$('mm').onclick=()=>setM(mon-1);$('mp').onclick=()=>setM(mon+1);
+for(const k in CO){const b=btn('',()=>page(k));b.dataset.k=k;b.innerHTML=svg(k)+CO[k].s;b.setAttribute('aria-pressed','false');b.setAttribute('aria-label','Diplomacy: '+CO[k].n);$('flags').append(b)}
+let S={};try{S=JSON.parse(localStorage.getItem('cwmap')||'{}')}catch{}if(S.x)V=S;const keep=()=>{try{localStorage.setItem('cwmap',JSON.stringify(V))}catch{}};
+// start
+new ResizeObserver(size).observe($('stage'));requestAnimationFrame(loop);show('');
+(async()=>{try{base=new Image();core=new Image();base.src='base.webp';core.src='core.webp';const[G,D0]=await Promise.all([fetch('geo.json').then(r=>r.json()),fetch('world.json').then(r=>r.json()),base.decode(),core.decode(),document.fonts?Promise.race([Promise.all([document.fonts.load('16px "Old Standard TT"'),document.fonts.load('700 16px "Old Standard TT"'),document.fonts.load('italic 16px "Old Standard TT"')]),new Promise(r=>setTimeout(r,4000))]).catch(()=>{}):0]);
+ for(const k of['us','cs','bd','r0','r1','r2','r3','bo','rr','br','es','mx','na','lk'])L[k]=new Path2D();
+ for(const s in G.states)if(!TR.includes(s))for(const a of G.states[s])line(CS.includes(s)?L.cs:BD.includes(s)?L.bd:L.us,a,1);
+ WD=D0;RG=WD.places;PLACE=WD.cities;FA=WD.mexico;for(const k in WD.lands)for(const a of G.lands[k]||[]){let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1]}ISL.push([k,x*2/a.length,y*2/a.length])}
+ window.mapTest={atW,hold,setM,GS,MX,cx,FA};
+ const pth=a=>{const p=new Path2D();for(const g of a)line(p,g,1);return p};for(const n in G.mexico)MX[n]=pth(G.mexico[n]);for(const s in G.states)GS[s]=pth(G.states[s]);for(const n in G.lands)GS[n]=pth(G.lands[n]);
+ for(const r of G.rivers)line(L['r'+r[0]],r[1]);for(const b of G.lakes)line(L.lk,b,1);for(const b of G.nations)line(L.na,b);const own={CAN:'br',BHS:'br',JAM:'br',BMU:'br',TCA:'br',CYM:'br',BLZ:'br',CUB:'es',PRI:'es',DOM:'es',MEX:'mx'};for(const n in G.lands)if(own[n]&&n!='MEX')for(const a of G.lands[n])line(L[own[n]],a,1);for(const b of G.borders)line(L.bo,b);
+ for(const r of RR)r.forEach((n,i)=>i?L.rr.lineTo(...T[n].p):L.rr.moveTo(...T[n].p));
+ $('load').remove();ready=true;dirty=true;ok()}catch(e){$('load').textContent='The map did not load. Check the connection and reopen the page.'}})();
+}
+</script><script src="travel.js"></script><script src="month.js"></script><script src="app.js"></script></body></html>

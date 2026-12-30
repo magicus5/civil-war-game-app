@@ -1,0 +1,906 @@
+{
+ "countries": {
+  "us": {
+   "offices": [
+    {
+     "office": "President",
+     "name": "Abraham Lincoln",
+     "does": "Decides. This is you, if you play the Union",
+     "side": "",
+     "go": "Only by an election. The next is in November 1864."
+    },
+    {
+     "office": "Vice President",
+     "name": "Hannibal Hamlin",
+     "does": "Succeeds the president. Close to the Radicals",
+     "side": "",
+     "go": "Cannot be dismissed. The party convention of 1864 may choose another."
+    },
+    {
+     "office": "Secretary of State",
+     "name": "William H. Seward",
+     "does": "Foreign powers and secret talks",
+     "side": "",
+     "go": "Can be dismissed. Moderates and New York would be angry, and Radicals pleased. An embassy would soften it."
+    },
+    {
+     "office": "Secretary of War",
+     "name": "Edwin M. Stanton",
+     "does": "Recruiting, supply, railroads, army appointments",
+     "side": "",
+     "go": "Can be dismissed. Radicals would be furious, and the army’s supply would suffer for months."
+    },
+    {
+     "office": "Secretary of the Treasury",
+     "name": "Salmon P. Chase",
+     "does": "Taxes, loans and paper money. Wants to be president",
+     "side": "",
+     "go": "Can be dismissed, at a high price. Radicals back him, bankers trust him, and he may run against you. He may also resign first."
+    },
+    {
+     "office": "Secretary of the Navy",
+     "name": "Gideon Welles",
+     "does": "The blockade, gunboats and ironclads",
+     "side": "",
+     "go": "Can be dismissed. Few followers, but a sound department would be disturbed."
+    },
+    {
+     "office": "Attorney General",
+     "name": "Edward Bates",
+     "does": "Arrests and the legality of what you do",
+     "side": "",
+     "go": "Easily replaced. Conservatives in Missouri would mind a little."
+    },
+    {
+     "office": "Postmaster General",
+     "name": "Montgomery Blair",
+     "does": "Local offices and border state politics",
+     "side": "",
+     "go": "Can be dismissed. Radicals would cheer. His family is powerful in Maryland and Missouri."
+    },
+    {
+     "office": "Secretary of the Interior",
+     "name": "Caleb B. Smith",
+     "does": "Western lands and dealings with Native nations",
+     "side": "",
+     "go": "Easily replaced. In poor health, and would welcome a judgeship."
+    },
+    {
+     "office": "General in chief",
+     "name": "Vacant since March",
+     "does": "Plans across all fronts. You may fill it",
+     "side": "",
+     "go": "Yours to fill or leave empty."
+    },
+    {
+     "office": "Speaker of the House",
+     "name": "Galusha A. Grow",
+     "does": "Which laws and taxes come to a vote",
+     "side": "",
+     "go": "Chosen by the House, which changes after the fall elections."
+    },
+    {
+     "office": "Chairman, Senate Foreign Relations",
+     "name": "Charles Sumner",
+     "does": "Treaties. Presses for emancipation",
+     "side": "",
+     "go": "Chosen by the Senate. You can only court him."
+    },
+    {
+     "office": "Minister in London",
+     "name": "Charles Francis Adams",
+     "does": "Protests over ships, and warnings of trouble",
+     "side": "",
+     "go": "Can be recalled. You would lose the best informed man in London at a bad time."
+    },
+    {
+     "office": "Democrat of New York",
+     "name": "Horatio Seymour",
+     "does": "Opposes on arrests, the draft and emancipation",
+     "side": "opp",
+     "go": "May win office this fall. You cannot remove him."
+    },
+    {
+     "office": "Peace Democrat, House",
+     "name": "Clement L. Vallandigham",
+     "does": "Calls for an end to the war",
+     "side": "opp",
+     "go": "His voters decide. Arresting him would quiet him and anger many."
+    }
+   ],
+   "council": {
+    "q": "Issue an emancipation proclamation?",
+    "note": "Based on what these men told Lincoln in July 1862, put in our words. In the game, advice will come from each man’s aims, temperament and knowledge, and he can be wrong.",
+    "say": [
+     [
+      "Stanton",
+      "For. Issue it at once."
+     ],
+     [
+      "Bates",
+      "For, if freed people are then settled abroad."
+     ],
+     [
+      "Seward",
+      "For, but not now. After these defeats it would look like a last cry for help. Wait for a victory."
+     ],
+     [
+      "Chase",
+      "Uneasy. It goes further than he had urged, and he fears for the nation’s credit."
+     ],
+     [
+      "Blair",
+      "Against. It will lose the fall elections."
+     ],
+     [
+      "Smith",
+      "Strongly against."
+     ]
+    ]
+   }
+  },
+  "cs": {
+   "offices": [
+    {
+     "office": "President",
+     "name": "Jefferson Davis",
+     "does": "Decides. This is you, if you play the South",
+     "side": "",
+     "go": "Cannot be replaced. His single term of six years runs into 1868."
+    },
+    {
+     "office": "Vice President",
+     "name": "Alexander H. Stephens",
+     "does": "Succeeds the president. Distrusts central power",
+     "side": "",
+     "go": "Cannot be dismissed. He can be sent on a mission, or ignored."
+    },
+    {
+     "office": "Secretary of State",
+     "name": "Judah P. Benjamin",
+     "does": "Recognition, envoys and secret missions",
+     "side": "",
+     "go": "Can be dismissed. Loyal and able, but blamed for earlier defeats, so few would object."
+    },
+    {
+     "office": "Secretary of War",
+     "name": "George W. Randolph",
+     "does": "Conscription, supply, army appointments",
+     "side": "",
+     "go": "Can be dismissed, and may resign if overruled too often."
+    },
+    {
+     "office": "Secretary of the Treasury",
+     "name": "Christopher G. Memminger",
+     "does": "Loans, taxes, cotton and the printing press",
+     "side": "",
+     "go": "Can be dismissed. Unpopular in Congress, but a successor inherits the same empty chest."
+    },
+    {
+     "office": "Secretary of the Navy",
+     "name": "Stephen R. Mallory",
+     "does": "Ironclads, raiders and ships built abroad",
+     "side": "",
+     "go": "Can be dismissed. Congress may demand it when a port falls."
+    },
+    {
+     "office": "Attorney General",
+     "name": "Thomas H. Watts",
+     "does": "The legality of conscription and seizure",
+     "side": "",
+     "go": "Easily replaced. May leave to run for office in Alabama."
+    },
+    {
+     "office": "Postmaster General",
+     "name": "John H. Reagan",
+     "does": "The mails, and a voice for Texas",
+     "side": "",
+     "go": "Can be dismissed. Texas would take it badly."
+    },
+    {
+     "office": "Military adviser to the president",
+     "name": "Robert E. Lee",
+     "does": "Plans across all fronts",
+     "side": "",
+     "go": "Can be given an army, or sent home. Either leaves you without his advice."
+    },
+    {
+     "office": "Speaker of the House",
+     "name": "Thomas S. Bocock",
+     "does": "Which laws and taxes come to a vote",
+     "side": "",
+     "go": "Chosen by the House."
+    },
+    {
+     "office": "President pro tempore of the Senate",
+     "name": "Robert M. T. Hunter",
+     "does": "The Senate, and Virginia’s interests",
+     "side": "",
+     "go": "Chosen by the Senate."
+    },
+    {
+     "office": "Commissioner to London",
+     "name": "James M. Mason",
+     "does": "Presses Britain for recognition",
+     "side": "",
+     "go": "Can be recalled. That would tell Britain you have given up on it."
+    },
+    {
+     "office": "Commissioner to Paris",
+     "name": "John Slidell",
+     "does": "Loans, ships and the emperor’s ear",
+     "side": "",
+     "go": "Can be recalled. You would lose his friends at court."
+    },
+    {
+     "office": "Governor of Georgia",
+     "name": "Joseph E. Brown",
+     "does": "Resists conscription and Richmond",
+     "side": "opp",
+     "go": "His voters decide. Crossing him makes Georgia send fewer men."
+    },
+    {
+     "office": "Georgia politician and general",
+     "name": "Robert Toombs",
+     "does": "Critic of the president, with a following",
+     "side": "opp",
+     "go": "Not yours to remove from politics. An army post keeps him busy."
+    }
+   ]
+  },
+  "br": {
+   "offices": [
+    {
+     "office": "Queen",
+     "name": "Victoria",
+     "does": "Mourning Prince Albert. Counsels peace",
+     "side": ""
+    },
+    {
+     "office": "Prime Minister",
+     "name": "Lord Palmerston",
+     "does": "Decides, once the cabinet can be carried",
+     "side": ""
+    },
+    {
+     "office": "Foreign Secretary",
+     "name": "Lord John Russell",
+     "does": "Recognition, mediation, ships in British yards",
+     "side": ""
+    },
+    {
+     "office": "Chancellor of the Exchequer",
+     "name": "William E. Gladstone",
+     "does": "The cost of war. Moved by distress in the mills",
+     "side": ""
+    },
+    {
+     "office": "Secretary for War",
+     "name": "Sir George Cornewall Lewis",
+     "does": "Troops for Canada. Wary of meddling",
+     "side": ""
+    },
+    {
+     "office": "First Lord of the Admiralty",
+     "name": "Duke of Somerset",
+     "does": "The fleet and its Atlantic stations",
+     "side": ""
+    },
+    {
+     "office": "Colonial Secretary",
+     "name": "Duke of Newcastle",
+     "does": "The defense of Canada",
+     "side": ""
+    },
+    {
+     "office": "President of the Board of Trade",
+     "name": "Thomas Milner Gibson",
+     "does": "Cotton, wheat and trade",
+     "side": ""
+    },
+    {
+     "office": "Minister in Washington",
+     "name": "Lord Lyons",
+     "does": "What London hears about the Union",
+     "side": ""
+    },
+    {
+     "office": "Conservative leader, Lords",
+     "name": "Earl of Derby",
+     "does": "Could form the next government",
+     "side": "opp"
+    },
+    {
+     "office": "Conservative leader, Commons",
+     "name": "Benjamin Disraeli",
+     "does": "Presses the government in debate",
+     "side": "opp"
+    },
+    {
+     "office": "Radical member of Parliament",
+     "name": "John Bright",
+     "does": "Friend of the Union, with the mill towns behind him",
+     "side": "opp"
+    },
+    {
+     "office": "Member of Parliament",
+     "name": "William H. Gregory",
+     "does": "Speaks for recognizing the South",
+     "side": "opp"
+    }
+   ]
+  },
+  "fr": {
+   "offices": [
+    {
+     "office": "Emperor",
+     "name": "Napoleon III",
+     "does": "Decides, often without telling his ministers",
+     "side": ""
+    },
+    {
+     "office": "Empress",
+     "name": "Eugénie",
+     "does": "Strong supporter of the Mexican venture",
+     "side": ""
+    },
+    {
+     "office": "Foreign Minister",
+     "name": "Édouard Thouvenel",
+     "does": "Joint action with Britain. Cautious",
+     "side": ""
+    },
+    {
+     "office": "Minister of War",
+     "name": "Jacques Louis Randon",
+     "does": "Troops for Mexico",
+     "side": ""
+    },
+    {
+     "office": "Minister of the Navy",
+     "name": "Prosper de Chasseloup-Laubat",
+     "does": "The fleet and the colonies",
+     "side": ""
+    },
+    {
+     "office": "Minister of Finance",
+     "name": "Achille Fould",
+     "does": "What the emperor can afford",
+     "side": ""
+    },
+    {
+     "office": "Minister of the Interior",
+     "name": "Victor de Persigny",
+     "does": "Order at home, and the mood of the mill towns",
+     "side": ""
+    },
+    {
+     "office": "Minister of Commerce",
+     "name": "Eugène Rouher",
+     "does": "Cotton and trade",
+     "side": ""
+    },
+    {
+     "office": "President of the Legislative Body",
+     "name": "Duke of Morny",
+     "does": "The chamber. Has money at stake in Mexico",
+     "side": ""
+    },
+    {
+     "office": "Commander in Mexico",
+     "name": "Charles de Lorencez",
+     "does": "How fast the army moves, and how rashly",
+     "side": ""
+    },
+    {
+     "office": "Minister in Washington",
+     "name": "Henri Mercier",
+     "does": "Leans toward recognizing the South",
+     "side": ""
+    },
+    {
+     "office": "Republican deputy",
+     "name": "Jules Favre",
+     "does": "Attacks the Mexican war in the chamber",
+     "side": "opp"
+    }
+   ]
+  },
+  "ru": {
+   "offices": [
+    {
+     "office": "Tsar",
+     "name": "Alexander II",
+     "does": "Decides. Freed the serfs in 1861",
+     "side": ""
+    },
+    {
+     "office": "Foreign Minister",
+     "name": "Alexander Gorchakov",
+     "does": "Good will toward the Union",
+     "side": ""
+    },
+    {
+     "office": "Minister of War",
+     "name": "Dmitry Milyutin",
+     "does": "Rebuilding the army. Wants no war yet",
+     "side": ""
+    },
+    {
+     "office": "Head of the navy",
+     "name": "Grand Duke Konstantin",
+     "does": "Where the fleet winters",
+     "side": ""
+    },
+    {
+     "office": "Minister of Finance",
+     "name": "Mikhail Reutern",
+     "does": "Weak finances, and a need for peace",
+     "side": ""
+    },
+    {
+     "office": "Minister of the Interior",
+     "name": "Pyotr Valuev",
+     "does": "Unrest after the end of serfdom",
+     "side": ""
+    },
+    {
+     "office": "Minister in Washington",
+     "name": "Eduard de Stoeckl",
+     "does": "What St. Petersburg hears. Doubts the Union will last",
+     "side": ""
+    }
+   ]
+  },
+  "es": {
+   "offices": [
+    {
+     "office": "Queen",
+     "name": "Isabella II",
+     "does": "Changes ministers often",
+     "side": ""
+    },
+    {
+     "office": "Prime Minister and War",
+     "name": "Leopoldo O’Donnell",
+     "does": "Decides. Likes ventures overseas",
+     "side": ""
+    },
+    {
+     "office": "Minister of State",
+     "name": "Saturnino Calderón Collantes",
+     "does": "Foreign affairs and neutrality",
+     "side": ""
+    },
+    {
+     "office": "Minister of Finance",
+     "name": "Pedro Salaverría",
+     "does": "What the ventures cost",
+     "side": ""
+    },
+    {
+     "office": "Captain general of Cuba",
+     "name": "Francisco Serrano",
+     "does": "Port rights at Havana",
+     "side": ""
+    },
+    {
+     "office": "Captain general of Santo Domingo",
+     "name": "Pedro Santana",
+     "does": "Holding the colony he handed over",
+     "side": ""
+    },
+    {
+     "office": "Commander in Mexico",
+     "name": "Juan Prim",
+     "does": "Bringing his troops home",
+     "side": ""
+    },
+    {
+     "office": "Minister in Washington",
+     "name": "Gabriel García Tassara",
+     "does": "What Madrid hears",
+     "side": ""
+    },
+    {
+     "office": "Moderate leader",
+     "name": "Ramón María Narváez",
+     "does": "Could form the next government",
+     "side": "opp"
+    }
+   ]
+  },
+  "mx": {
+   "offices": [
+    {
+     "office": "President",
+     "name": "Benito Juárez",
+     "does": "Decides. Will not yield the capital’s authority",
+     "side": ""
+    },
+    {
+     "office": "Foreign Minister",
+     "name": "Manuel Doblado",
+     "does": "Splitting the three invading powers",
+     "side": ""
+    },
+    {
+     "office": "Minister of War",
+     "name": "Pedro Hinojosa",
+     "does": "Raising and arming the army",
+     "side": ""
+    },
+    {
+     "office": "Commander, Army of the East",
+     "name": "Ignacio Zaragoza",
+     "does": "Barring the road from Veracruz to Puebla",
+     "side": ""
+    },
+    {
+     "office": "Envoy in Washington",
+     "name": "Matías Romero",
+     "does": "Arms, loans and Northern friends",
+     "side": ""
+    },
+    {
+     "office": "Governor of Nuevo León and Coahuila",
+     "name": "Santiago Vidaurri",
+     "does": "Border trade with the South. Goes his own way",
+     "side": ""
+    },
+    {
+     "office": "Conservative leader",
+     "name": "Juan N. Almonte",
+     "does": "Came back with the French to found a new government",
+     "side": "opp"
+    }
+   ]
+  }
+ },
+ "places": {
+  "hal": [
+   "br",
+   "Halifax and the Maritimes",
+   "Base of the Royal Navy in the North Atlantic. If war with Britain threatens, troops and ships gather here first."
+  ],
+  "can": [
+   "br",
+   "Canada",
+   "A long, thinly guarded border. Reinforced in the winter of 1861, during the Trent quarrel. Later in the war, a place for agents and raiders."
+  ],
+  "rup": [
+   "br",
+   "Rupert’s Land",
+   "Fur country, run by the Hudson’s Bay Company. Far from the war."
+  ],
+  "nas": [
+   "br",
+   "Nassau and the Bahamas",
+   "Cargoes change here from ocean ships to fast blockade runners bound for Charleston and Savannah."
+  ],
+  "ber": [
+   "br",
+   "Bermuda",
+   "Coal and cargo for runners bound for Wilmington."
+  ],
+  "jam": [
+   "br",
+   "Jamaica",
+   "A minor stop for ships in the Caribbean."
+  ],
+  "cay": [
+   "br",
+   "Cayman Islands",
+   "Small British islands of sailors and turtle fishermen."
+  ],
+  "tur": [
+   "br",
+   "Turks and Caicos",
+   "Salt islands. The South needs salt to preserve meat."
+  ],
+  "lee": [
+   "br",
+   "British Leeward Islands",
+   "Sugar islands, and coal for passing warships."
+  ],
+  "blz": [
+   "br",
+   "British Honduras",
+   "A British settlement cutting mahogany. A back door for trade with Yucatán."
+  ],
+  "cub": [
+   "es",
+   "Cuba",
+   "Runners bound for the Gulf call at Havana. Enslaved labor still works its sugar, so Madrid watches emancipation closely."
+  ],
+  "pri": [
+   "es",
+   "Puerto Rico",
+   "A quiet Spanish colony with little part in the war."
+  ],
+  "dom": [
+   "es",
+   "Santo Domingo",
+   "Spain annexed it in 1861 at the request of its president. Holding it may prove costly."
+  ],
+  "gua": [
+   "fr",
+   "French islands of the Caribbean",
+   "Guadeloupe and its neighbors. Sugar islands, and a base on the way to Mexico."
+  ],
+  "hai": [
+   null,
+   "Haiti",
+   "President Fabre Geffrard. Independent since 1804. The Union is considering whether to recognize it, which the South would resent. Some freed people have been offered land here."
+  ],
+  "nav": [
+   null,
+   "Navassa",
+   "An uninhabited rock, claimed by the United States in 1857 for its guano."
+  ],
+  "dan": [
+   null,
+   "Danish West Indies",
+   "Saint Thomas is a busy coaling and mail port. Denmark is neutral."
+  ],
+  "dut": [
+   null,
+   "Dutch islands",
+   "Saba and Saint Eustatius. The Netherlands is neutral."
+  ],
+  "sma": [
+   null,
+   "Saint Martin",
+   "Shared by France and the Netherlands."
+  ],
+  "swe": [
+   null,
+   "Saint Barthélemy",
+   "A small Swedish colony."
+  ],
+  "gtm": [
+   null,
+   "Guatemala",
+   "President Rafael Carrera, a conservative. It watches the war in Mexico with interest."
+  ],
+  "hnd": [
+   null,
+   "Honduras",
+   "The Bay Islands and the coast behind them, lately given up by Britain."
+  ],
+  "lak": [
+   null,
+   "Great Lakes",
+   "An agreement of 1817 keeps warships off the lakes. Ending it would alarm Britain, and Britain could do the same."
+  ],
+  "ver": [
+   "mx",
+   "Veracruz",
+   "The landing port of the expedition. Whoever holds it takes the customs money."
+  ],
+  "mat": [
+   "mx",
+   "Matamoros",
+   "Cotton crosses the Rio Grande here to neutral ships, where the blockade cannot stop it."
+  ],
+  "mxc": [
+   "mx",
+   "Mexico City",
+   "The capital, and the goal of the French army."
+  ]
+ },
+ "cities": {
+  "Halifax": "hal",
+  "Nassau": "nas",
+  "Bermuda": "ber",
+  "Montreal": "can",
+  "Havana": "cub",
+  "Veracruz": "ver",
+  "Matamoros": "mat",
+  "Mexico City": "mxc"
+ },
+ "cityState": {
+  "ver": "Veracruz",
+  "mat": "Tamaulipas",
+  "mxc": "Distrito Federal"
+ },
+ "lands": {
+  "BHS": "nas",
+  "BMU": "ber",
+  "JAM": "jam",
+  "CUB": "cub",
+  "USG": "cub",
+  "PRI": "pri",
+  "DOM": "dom",
+  "HTI": "hai",
+  "BLZ": "blz",
+  "GTM": "gtm",
+  "HND": "hnd",
+  "CYM": "cay",
+  "TCA": "tur",
+  "VGB": "lee",
+  "AIA": "lee",
+  "MSR": "lee",
+  "ATG": "lee",
+  "KNA": "lee",
+  "VIR": "dan",
+  "NLD": "dut",
+  "SXM": "sma",
+  "MAF": "sma",
+  "BLM": "swe",
+  "FRA": "gua",
+  "UMI": "nav"
+ },
+ "mexico": {
+  "Veracruz": [
+   8,
+   62
+  ],
+  "Puebla": [
+   13,
+   60
+  ],
+  "México": [
+   14,
+   62
+  ],
+  "Distrito Federal": [
+   14,
+   62
+  ],
+  "Tlaxcala": [
+   14,
+   60
+  ],
+  "Hidalgo": [
+   15,
+   55
+  ],
+  "Morelos": [
+   15,
+   60
+  ],
+  "Querétaro": [
+   19,
+   61
+  ],
+  "Michoacán": [
+   19,
+   58
+  ],
+  "Guanajuato": [
+   20,
+   57
+  ],
+  "San Luis Potosí": [
+   20,
+   56
+  ],
+  "Aguascalientes": [
+   22,
+   57
+  ],
+  "Zacatecas": [
+   22,
+   57
+  ],
+  "Jalisco": [
+   21,
+   56
+  ],
+  "Nayarit": [
+   21,
+   56
+  ],
+  "Campeche": [
+   21,
+   62
+  ],
+  "Yucatán": [
+   21,
+   62
+  ],
+  "Quintana Roo": [
+   21,
+   62
+  ],
+  "Guerrero": [
+   26,
+   51
+  ],
+  "Durango": [
+   27,
+   55
+  ],
+  "Nuevo León": [
+   28,
+   51
+  ],
+  "Coahuila": [
+   28,
+   52
+  ],
+  "Tamaulipas": [
+   29,
+   51
+  ],
+  "Colima": [
+   31,
+   57
+  ],
+  "Oaxaca": [
+   34,
+   55
+  ],
+  "Chihuahua": [
+   40,
+   47
+  ]
+ },
+ "stations": {
+  "na": [
+   "North Atlantic Squadron",
+   "Louis M. Goldsborough",
+   "Virginia and North Carolina",
+   [
+    [
+     "Wilmington",
+     "Open. Two entrances make it hard to close"
+    ],
+    [
+     "Norfolk",
+     "Shut in by the fleet in Hampton Roads"
+    ]
+   ]
+  ],
+  "sa": [
+   "South Atlantic Squadron",
+   "Samuel F. Du Pont",
+   "South Carolina, Georgia and eastern Florida",
+   [
+    [
+     "Charleston",
+     "Open to fast ships by night"
+    ],
+    [
+     "Savannah",
+     "Nearly shut. Fort Pulaski fell in April"
+    ]
+   ]
+  ],
+  "eg": [
+   "East Gulf Squadron",
+   "William W. McKean",
+   "Western Florida",
+   [
+    [
+     "Apalachicola",
+     "Little trade gets out"
+    ],
+    [
+     "Cedar Key",
+     "Salt works and small boats"
+    ]
+   ]
+  ],
+  "wg": [
+   "West Gulf Squadron",
+   "David G. Farragut",
+   "Alabama to Texas",
+   [
+    [
+     "Mobile",
+     "Open. The forts keep ships at a distance"
+    ],
+    [
+     "New Orleans",
+     "Under attack from the river"
+    ],
+    [
+     "Galveston",
+     "Open, but far from the armies"
+    ]
+   ]
+  ]
+ }
+}
