@@ -32,10 +32,10 @@ export function monthHome(w,tell){const T=trade(w);for(const s of['U','C']){cons
     const shops=w.data.shops[s].filter(k=>w.at[k].own===s).length/w.data.shops[s].length;const aim=sail?.9+.038*N.war:.79+.028*N.war+.095*Math.min(1,T.got)+.075*shops;N.kit+=(aim*(1-N.owed*.25)+able(w,s,'war')*.35-N.kit)*.16;
     N.horse+=((sail?.52+Math.min(.36,w.t*.013):.8-Math.max(0,w.t-26)*.012)-N.horse)*.12;
     // men
-    let raised=0;for(const k of mine(w,s)){const S=w.st[k],hold=S.home===s?share(w,k,s):S.home===other(s)?0:.55*share(w,k,s),zeal=clamp((100-S.wear)/62,.05,1.4),rush=w.t<8?2.5-w.t*.19:1,f=(sail?.0193:.0245)*zeal*rush+(N.draft||0)*(sail?.0052:.0085)*(S.exempt?.4:1);const m=Math.min(S.pool*f*hold,S.pool);S.pool-=m;raised+=m;if(N.draft)S.wear=clamp(S.wear+.32*N.draft*(S.touchy||1),0,100)}
+    let raised=0;for(const k of mine(w,s)){const S=w.st[k],hold=S.home===s?share(w,k,s):S.home===other(s)?0:.55*share(w,k,s),zeal=clamp((100-S.wear)/62,.05,1.4),rush=w.t<8?2.5-w.t*.19:1,f=(sail?.0182:.028)*zeal*rush+(N.draft||0)*(sail?.0052:.0085)*(S.exempt?.4:1);const m=Math.min(S.pool*f*hold,S.pool);S.pool-=m;raised+=m;if(N.draft)S.wear=clamp(S.wear+.32*N.draft*(S.touchy||1),0,100)}
     if(N.black)raised+=Math.min(N.black.pool*.05,7),N.black.pool*=.95;raised*=.72*(1+able(w,s,'war'));N.depot+=raised;N.raised=raised;
     // weariness: time, losses, prices, and whether the war is being won
-    for(const k of mine(w,s)){const S=w.st[k];const lost=(N.lost.m*1+N.recent*.0)/N.all*(sail?62:31),far=share(w,k,s)<.6?.7:0;S.wear=clamp(S.wear+(sail?.36:.3)*(S.touchy||1)+lost+Math.max(0,Math.log(N.price))*(sail?.5:.27)+far-clamp(N.trend,-4,4)*.34-(S.wear-38)*.022,0,100)}
+    for(const k of mine(w,s)){const S=w.st[k];const lost=(N.lost.m*1+N.recent*.0)/N.all*(sail?76:27),far=share(w,k,s)<.6?.7:0;S.wear=clamp(S.wear+(sail?.36:.3)*(S.touchy||1)+lost+Math.max(0,Math.log(N.price))*(sail?.5:.27)+far-clamp(N.trend,-4,4)*.34-(S.wear-38)*.022,0,100)}
     // a side that must conquer to win cannot sit still for free
     const idle=w.t-(N.moved??0)-2,hurry=w.data.sides[s].hurry||0;if(hurry&&idle>0)mood(w,s,-hurry*Math.min(2.6,.45*idle),'The armies have not moved');
     N.month={lost:N.lost.m};N.lost.m=0;N.trend*=.72;favor(w,s,N.will>62?2.4:N.will>42?2:1.4);tally(w,s);N.house=clamp(N.house+(N.will-N.house)*.09,0,100);

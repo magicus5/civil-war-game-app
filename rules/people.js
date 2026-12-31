@@ -52,7 +52,6 @@ export function crew(w,a){const want=a.k<8?1:a.k<25?2:3;while(a.staff.length<wan
     const g=l.sort((x,y)=>score(w,a,y)-score(w,a,x))[0];w.P[g].at='army';a.staff.push(g)}}
 const score=(w,a,g)=>fame(w.P[g])+(w.P[g].near===w.region(a.at)?1.5:0)+draw('posts')*1.2;
 // How a man would take being passed over or removed: what it costs the president
-export function cost(w,g){const p=w.P[g];const x=Math.max(0,p.rep.press)*.8+Math.max(0,p.rep.capital)*.8+Math.max(0,p.rep.army)*.4-Math.max(0,-p.rep.capital)*.5;return clamp(Math.round(1+x*((p.tr||[]).includes('politician')?1.6:1)),0,6)}
-export const lead=a=>1; 
+export function cost(w,g){const p=w.P[g];if(!p)return 0;const x=Math.max(0,p.rep.press)*.8+Math.max(0,p.rep.capital)*.8+Math.max(0,p.rep.army)*.4-Math.max(0,-p.rep.capital)*.5;return clamp(Math.round(1+x*((p.tr||[]).includes('politician')?1.6:1)),0,6)}
 export const nature=p=>[p.bold>.72?'bold':p.bold<.34?'careful':null,...(p.tr||[]).map(t=>TRAITS[t]?.t)].filter(Boolean);
 export const talent=p=>[swing('talent',.75),swing('talent',.75),swing('talent',.7)];

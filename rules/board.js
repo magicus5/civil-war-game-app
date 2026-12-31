@@ -44,7 +44,7 @@ export function route(w,s,from,to,{k=20,pace=1,shy=true}={}){
   while(open.length){let bi=0;for(let i=1;i<open.length;i++)if(best[open[i]]<best[open[bi]])bi=i;const c=open.splice(bi,1)[0];if(done.has(c))continue;done.add(c);if(c===to)break;const c0=land(c),afloat=c!==c0;
     if(!afloat&&c!==from&&c!==to&&shy&&armiesAt(w,c,other(s)).length)continue; // no marching through an enemy army
     for(const[n0,l]of B.near[c0]){if(afloat&&!l.sea)continue;
-      if(w.at[n0].own==='N'&&w.neutral&&n0!==to&&w.at[from].own!=='N')continue;
+      if(w.neutral&&w.at[from].own!=='N'&&(w.at[n0].own==='N'&&n0!==to&&to!==undefined||w.at[c0].own==='N'))continue; // into a neutral state, but not through it
       const put=(n,m,d)=>{if(done.has(n))return;const load=how[c]?.m===m&&m!=='road'?loadOf(l,m,k):0,v=best[c]+d-load;if(best[n]===undefined||v<best[n]){best[n]=v;how[n]={from:c,m,d:d-load,l};open.push(n)}};
       if(l.sea&&w.nat[s].navy&&w.at[n0].own===other(s)){put(n0+'~','water',LOAD.sea(k)+l.mi/170);if(!afloat&&w.at[c0].own!==s&&c0!==from)continue}
       for(const[m,d]of ways(w,s,c0,n0,l,k,n0===to||to===undefined,pace)){if(afloat&&m!=='water')continue;put(n0,m,d+(c!==from&&m!=='water'&&!armiesAt(w,n0,other(s)).length&&w.at[n0].own!==s?slow(c0):0))}}}
