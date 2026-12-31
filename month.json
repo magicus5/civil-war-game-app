@@ -514,6 +514,20 @@
       -88.56
      ]
     ],
+    "joins": [
+     [
+      {
+       "ohio": "join"
+      },
+      [
+       [
+        "Army of the Ohio",
+        35.22,
+        -88.13
+       ]
+      ]
+     ]
+    ],
     "at": [
      35.13,
      -88.33
@@ -531,25 +545,29 @@
       {
        "tenn": "dig"
       },
-      0.16
+      0.16,
+      "Your men had dug in."
      ],
      [
       {
        "tenn": "push"
       },
-      -0.1
+      -0.1,
+      "They caught you on the march."
      ],
      [
       {
        "tenn_how": "slow"
       },
-      -0.1
+      -0.1,
+      "Your order was carried out late."
      ],
      [
       {
        "ohio": "free"
       },
-      -0.2
+      -0.2,
+      "Buell was not there."
      ]
     ],
     "intro": [
@@ -1055,6 +1073,12 @@
     "who": "Halleck",
     "r": 70
    }
+  ],
+  "cry": [
+   "“We cannot hide it. The army was beaten, and the lists are long.”",
+   "“A hard fight, and little to show for the dead.”",
+   "“The field is ours. Let the flags go up.”",
+   "“The greatest victory of the war. The rebellion reels.”"
   ]
  },
  "cs": {
@@ -1500,7 +1524,8 @@
       {
        "nola": "men"
       },
-      -0.1
+      -0.1,
+      "Troops had been sent back to New Orleans."
      ]
     ],
     "intro": [
@@ -2071,6 +2096,12 @@
     ],
     "who": "Lee"
    }
+  ],
+  "cry": [
+   "“The blow is heavy. Let no man speak of giving up.”",
+   "“Our men did all that men could do. It was not enough.”",
+   "“Once more the invader has been driven from the field.”",
+   "“Providence has given us a day that will be told for generations.”"
   ]
  },
  "voice": {
@@ -2101,6 +2132,30 @@
   "easy": [
    "Agrees",
    "It can be done."
+  ],
+  "spent": [
+   "Warns",
+   "The men are worn out from the last battle. They will go, but do not expect the same of them."
+  ],
+  "broken": [
+   "Agrees",
+   "He has not recovered. Another blow now may finish him."
+  ],
+  "rest": [
+   "Agrees",
+   "It can be done, and the men could use a quieter road."
+  ],
+  "after_follow": [
+   "Asks",
+   "They are beaten. Let me go after them before they can recover."
+  ],
+  "after_rest": [
+   "Asks",
+   "We have won, and it has cost us. Give me time to rest and refit before we go on."
+  ],
+  "after_beaten": [
+   "Asks",
+   "We need time, and more men, before we try again."
   ],
   "bare": [
    "Objects",
@@ -2178,6 +2233,437 @@
     "tag": "good"
    }
   ]
+ },
+ "hold": {
+  "intro": "The enemy has come after you. He is forming his lines near {p}.",
+  "ground": [
+   [
+    "works",
+    "Meet him from behind earthworks",
+    "Safe, if he is foolish enough to attack.",
+    0.1,
+    0.75
+   ],
+   [
+    "strike",
+    "Strike him as he arrives",
+    "He is strung out on the road. So are you.",
+    -0.02,
+    1.2
+   ],
+   [
+    "slip",
+    "Hold him with a rear guard and slip away",
+    "Gives up the ground and keeps the army.",
+    0.04,
+    0.5
+   ]
+  ],
+  "evening": "The firing dies away at dark. Prisoners say more of them are on the road.",
+  "night": [
+   [
+    "press",
+    "Hit back in the morning",
+    0.02,
+    1.25
+   ],
+   [
+    "hold",
+    "Stay behind your lines",
+    0,
+    1
+   ]
+  ],
+  "tiers": [
+   {
+    "t": "The line gives way and the army is driven from {p}.",
+    "tag": "bad"
+   },
+   {
+    "t": "He could not break you near {p}, and you could not drive him off.",
+    "tag": "bad"
+   },
+   {
+    "t": "He is thrown back near {p} and has had enough for now.",
+    "tag": "good"
+   },
+   {
+    "t": "He is thrown back near {p} in confusion, and leaves his wounded behind.",
+    "tag": "good"
+   }
+  ]
+ },
+ "people": {
+  "George B. McClellan": {
+   "s": "us",
+   "st": 8,
+   "t": "Thirty-five years old. He cleared western Virginia in 1861 and built the army he leads. He lost the post of general in chief in March.",
+   "job": "",
+   "as": [
+    "McClellan"
+   ]
+  },
+  "Ulysses S. Grant": {
+   "s": "us",
+   "st": 6,
+   "t": "He took Forts Henry and Donelson in February and became a name overnight. His superiors complain of missing reports.",
+   "job": "",
+   "as": [
+    "Grant"
+   ]
+  },
+  "Henry W. Halleck": {
+   "s": "us",
+   "st": 7,
+   "t": "He commands in the West and has the credit for the winter’s victories, some of them won by other men. He has written on the art of war.",
+   "job": "Commands all Union armies in the West.",
+   "as": [
+    "Halleck"
+   ]
+  },
+  "Don Carlos Buell": {
+   "s": "us",
+   "st": 5,
+   "t": "He entered Nashville in February. Careful, correct and slow to move.",
+   "job": "",
+   "as": [
+    "Buell"
+   ]
+  },
+  "Nathaniel P. Banks": {
+   "s": "us",
+   "st": 4,
+   "t": "Once governor of Massachusetts and speaker of the House. A general by politics, not by training.",
+   "job": "",
+   "as": [
+    "Banks"
+   ]
+  },
+  "Irvin McDowell": {
+   "s": "us",
+   "st": 3,
+   "t": "He was beaten at Bull Run in July 1861, and has not been forgiven for it.",
+   "job": "",
+   "as": [
+    "McDowell"
+   ]
+  },
+  "Edwin V. Sumner": {
+   "s": "us",
+   "st": 5,
+   "t": "At 65, the oldest general in the field. Brave and straightforward.",
+   "job": "Leads a corps under McClellan.",
+   "as": [
+    "Sumner"
+   ]
+  },
+  "Samuel P. Heintzelman": {
+   "s": "us",
+   "st": 4,
+   "t": "Wounded at Bull Run. A plain old regular.",
+   "job": "Leads a corps under McClellan.",
+   "as": [
+    "Heintzelman"
+   ]
+  },
+  "Erasmus D. Keyes": {
+   "s": "us",
+   "st": 4,
+   "t": "His corps faces the Yorktown lines.",
+   "job": "Leads a corps under McClellan.",
+   "as": [
+    "Keyes"
+   ]
+  },
+  "Winfield S. Hancock": {
+   "s": "us",
+   "st": 4,
+   "t": "Little known to the public, and well thought of by those who serve with him.",
+   "job": "Leads a brigade before Yorktown.",
+   "as": [
+    "Hancock"
+   ]
+  },
+  "James Shields": {
+   "s": "us",
+   "st": 5,
+   "t": "His division won at Kernstown in March, though he lay wounded and missed the fight.",
+   "job": "Leads a division under Banks.",
+   "as": [
+    "Shields"
+   ]
+  },
+  "Alpheus S. Williams": {
+   "s": "us",
+   "st": 3,
+   "t": "A lawyer and militia officer from Detroit.",
+   "job": "Leads a division under Banks.",
+   "as": [
+    "Williams"
+   ]
+  },
+  "John A. McClernand": {
+   "s": "us",
+   "st": 4,
+   "t": "An Illinois congressman turned general. He fought at Donelson, and says so often.",
+   "job": "Leads a division under Grant.",
+   "as": [
+    "McClernand"
+   ]
+  },
+  "William T. Sherman": {
+   "s": "us",
+   "st": 3,
+   "t": "Relieved in Kentucky last autumn, when newspapers called him insane. He is back with a division.",
+   "job": "Leads a division under Grant.",
+   "as": [
+    "Sherman"
+   ]
+  },
+  "Lew Wallace": {
+   "s": "us",
+   "st": 5,
+   "t": "One of the youngest major generals. He did well at Donelson.",
+   "job": "Leads a division under Grant.",
+   "as": [
+    "Wallace"
+   ]
+  },
+  "George H. Thomas": {
+   "s": "us",
+   "st": 5,
+   "t": "A Virginian who stayed with the Union. He won at Mill Springs in January.",
+   "job": "Leads a division under Buell.",
+   "as": [
+    "Thomas"
+   ]
+  },
+  "William Nelson": {
+   "s": "us",
+   "st": 4,
+   "t": "A navy officer turned general, large and loud. His division was first into Nashville.",
+   "job": "Leads a division under Buell.",
+   "as": [
+    "Nelson"
+   ]
+  },
+  "Thomas L. Crittenden": {
+   "s": "us",
+   "st": 4,
+   "t": "Son of a Kentucky senator. His brother is a general on the other side.",
+   "job": "Leads a division under Buell.",
+   "as": [
+    "Crittenden"
+   ]
+  },
+  "William B. Franklin": {
+   "s": "us",
+   "st": 4,
+   "t": "First in his class at West Point.",
+   "job": "Leads a division under McDowell.",
+   "as": [
+    "Franklin"
+   ]
+  },
+  "George A. McCall": {
+   "s": "us",
+   "st": 4,
+   "t": "He leads the Pennsylvania Reserves.",
+   "job": "Leads a division under McDowell.",
+   "as": [
+    "McCall"
+   ]
+  },
+  "David G. Farragut": {
+   "s": "us",
+   "st": 5,
+   "t": "Born in Tennessee, and at sea since he was a boy.",
+   "job": "Commands the fleet below New Orleans.",
+   "as": [
+    "Farragut"
+   ]
+  },
+  "David D. Porter": {
+   "s": "us",
+   "st": 5,
+   "t": "He is Farragut’s foster brother, and does not always agree with him.",
+   "job": "Commands the mortar boats below New Orleans.",
+   "as": [
+    "Porter"
+   ]
+  },
+  "Edwin M. Stanton": {
+   "s": "us",
+   "st": 6,
+   "t": "In office since January. Tireless and blunt.",
+   "job": "Secretary of War.",
+   "as": [
+    "Stanton"
+   ]
+  },
+  "Gideon Welles": {
+   "s": "us",
+   "st": 4,
+   "t": "A Connecticut editor with a good department and few friends in the newspapers.",
+   "job": "Secretary of the Navy.",
+   "as": [
+    "Welles"
+   ]
+  },
+  "Albert Sidney Johnston": {
+   "s": "cs",
+   "st": 4,
+   "t": "Once thought the best officer in the South. Blamed for the loss of Kentucky and Nashville. The president stands by him.",
+   "job": "",
+   "as": [
+    "A. S. Johnston"
+   ]
+  },
+  "Pierre G. T. Beauregard": {
+   "s": "cs",
+   "st": 8,
+   "t": "He took Fort Sumter and shared the victory at Manassas. He is in poor health, and out of favor with the president.",
+   "job": "Second in command of the Army of Mississippi.",
+   "as": [
+    "Beauregard",
+    "P. G. T. Beauregard"
+   ]
+  },
+  "Joseph E. Johnston": {
+   "s": "cs",
+   "st": 7,
+   "t": "Senior officer on the field at Manassas. He is careful of his men, and on poor terms with the president over his rank.",
+   "job": "",
+   "as": [
+    "J. E. Johnston"
+   ]
+  },
+  "Thomas J. Jackson": {
+   "s": "cs",
+   "st": 6,
+   "t": "He won his nickname at Manassas. Beaten at Kernstown in March, though it kept Union troops from leaving the Valley.",
+   "job": "",
+   "as": [
+    "Jackson"
+   ]
+  },
+  "Robert E. Lee": {
+   "s": "cs",
+   "st": 5,
+   "t": "His campaign in western Virginia in 1861 was a disappointment. The army remembers it.",
+   "job": "Military adviser to the president.",
+   "as": [
+    "Lee"
+   ]
+  },
+  "Mansfield Lovell": {
+   "s": "cs",
+   "st": 3,
+   "t": "He came late to the cause from a city job in New York, and New Orleans has not forgotten.",
+   "job": "",
+   "as": [
+    "Lovell"
+   ]
+  },
+  "Braxton Bragg": {
+   "s": "cs",
+   "st": 5,
+   "t": "He drills men hard, and brought ten thousand of them from the Gulf coast.",
+   "job": "Leads a corps in the Army of Mississippi.",
+   "as": [
+    "Bragg"
+   ]
+  },
+  "William J. Hardee": {
+   "s": "cs",
+   "st": 5,
+   "t": "He wrote the drill book that both armies use.",
+   "job": "Leads a corps in the Army of Mississippi.",
+   "as": [
+    "Hardee"
+   ]
+  },
+  "Leonidas Polk": {
+   "s": "cs",
+   "st": 4,
+   "t": "An Episcopal bishop. He seized Columbus, Kentucky, in 1861 and ended that state’s neutrality.",
+   "job": "Leads a corps in the Army of Mississippi.",
+   "as": [
+    "Polk"
+   ]
+  },
+  "James Longstreet": {
+   "s": "cs",
+   "st": 5,
+   "t": "Steady, and trusted by Johnston.",
+   "job": "Leads a division in Virginia.",
+   "as": [
+    "Longstreet"
+   ]
+  },
+  "Gustavus W. Smith": {
+   "s": "cs",
+   "st": 6,
+   "t": "Once street commissioner of New York. Second in rank to Johnston in Virginia.",
+   "job": "Leads a wing of the army in Virginia.",
+   "as": [
+    "G. W. Smith"
+   ]
+  },
+  "D. H. Hill": {
+   "s": "cs",
+   "st": 5,
+   "t": "He fought at Big Bethel, the first battle in Virginia. He has a sharp tongue.",
+   "job": "Leads a division in Virginia.",
+   "as": [
+    "D. H. Hill"
+   ]
+  },
+  "Richard S. Ewell": {
+   "s": "cs",
+   "st": 4,
+   "t": "Eccentric, and a good fighter.",
+   "job": "Leads a division near the Rappahannock.",
+   "as": [
+    "Ewell"
+   ]
+  },
+  "Charles S. Winder": {
+   "s": "cs",
+   "st": 4,
+   "t": "A Marylander, newly sent to lead Jackson’s old brigade.",
+   "job": "Leads a brigade in the Valley.",
+   "as": [
+    "Winder"
+   ]
+  },
+  "Johnson K. Duncan": {
+   "s": "cs",
+   "st": 4,
+   "t": "He commands the forts below New Orleans.",
+   "job": "Commands the river forts.",
+   "as": [
+    "Duncan"
+   ]
+  },
+  "Stephen R. Mallory": {
+   "s": "cs",
+   "st": 4,
+   "t": "He puts his faith in ironclads.",
+   "job": "Secretary of the Navy.",
+   "as": [
+    "Mallory"
+   ]
+  },
+  "George W. Randolph": {
+   "s": "cs",
+   "st": 5,
+   "t": "In office since March. A grandson of Thomas Jefferson.",
+   "job": "Secretary of War.",
+   "as": [
+    "Randolph"
+   ]
+  }
  },
  "bench": {
   "Army of the Potomac": [
