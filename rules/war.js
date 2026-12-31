@@ -6,23 +6,25 @@ import{monthPeople,rate,talent,fame,succeed,free}from'./people.js';
 import{monthHome,mood,tally,ledger,vote,rival,field,under,favor}from'./home.js';
 import{monthAbroad,sway,near,offer,position,outlook,weigh}from'./abroad.js';
 import{think,replan}from'./mind.js';
+import{seat,monthDesks}from'./staff.js';
 export const NAMES='January February March April May June July August September October November December'.split(' ');
 export const dateOf=t=>NAMES[(t+5)%12]+' '+(1861+Math.floor((t+5)/12));
 export function begin(data,cast,cabinet,me){const w={v:1,me,t:0,day:0,phase:'plan',data,sailor:'U',neutral:1,at:{},broke:{},A:[],P:{},st:{},pow:{},nat:{},q:[],news:[],battles:[],done:{},decided:{},deal:42,direct:'main',ids:0,story:[]};link(w);
   for(const k in board().places){const p=board().places[k];w.at[k]={own:p.own,gar:guardOf(k)}}for(const s in data.start.take)for(const k of data.start.take[s])w.at[k].own=s;for(const s in data.start.gar)for(const k in data.start.gar[s])w.at[k].gar+=data.start.gar[s][k];
   for(const k in data.states){const s=data.states[k];w.st[k]={side:s.side,home:s.home,all:s.all,pool:s.all*(s.home==='C'?.82:.52)*({MO:.6,MD:.65,KY:.6,TN:.85,VA:.9}[k]||1),wear:s.wear,touchy:s.touchy,led:[]}}
-  for(const c of cast){const[f,m,o]=talent(c);w.P[c.key]={name:c.name,side:c.side,home:c.home,rank:c.rank,since:c.since,fight:clamp(c.fight+f,1,9.3),move:clamp(c.move+m,1,9.3),org:clamp(c.org+o,1,9.3),bold:clamp(c.bold+swing('talent',.08),.03,.99),tr:c.tr,rep:{press:c.rep[0],army:c.rep[1],capital:c.rep[2]},near:c.near,cav:c.cav?1:0,known:.12,at:'bench',led:[],wins:0}}
+  for(const c of cast){const[f,m,o]=talent(c);w.P[c.key]={name:c.name,side:c.side,home:c.home,rank:c.rank,since:c.since,fight:clamp(c.fight+f,1,9.3),move:clamp(c.move+m,1,9.3),org:clamp(c.org+o,1,9.3),bold:clamp(c.bold+swing('talent',.08),.03,.99),tr:c.tr,rep:{press:c.rep[0],army:c.rep[1],capital:c.rep[2]},near:c.near,cav:c.cav?1:0,indoor:c.indoor?1:0,old:c.old?1:0,known:.12,at:'bench',led:[],wins:0}}
   for(const p in data.powers){const q=data.powers[p];w.pow[p]={tilt:q.tilt+swing('abroad',3),rest:q.rest,mills:q.mills,canRecognize:q.canRecognize,waits:q.waits,cotton:0,led:[]}}
   const cab=s=>Object.fromEntries(Object.entries(cabinet[s]).map(([o,l])=>[o,{...l[0],from:0}]));w.bench={};for(const s of['U','C'])w.bench[s]=Object.fromEntries(Object.entries(cabinet[s]).map(([o,l])=>[o,l.slice(1).map(m=>({...m}))]));
   const base=s=>({seat:data.sides[s].seat,leader:data.sides[s].leader,fav:3,will:60,lost:{men:0,sick:0,m:0},recent:0,trend:0,depot:4,keep:0,price:1,war:2,tax:1,print:2,house:62,draft:0,cab:cab(s),led:[],all:0});
   w.nat={U:{...base('U'),navy:1,kit:.93,horse:.52,ships:42,build:2,watch:{na:2,sa:2,eg:1,wg:2}},C:{...base('C'),kit:.89,horse:.8,runners:.7,cotton:1,risk:{na:2,sa:2,eg:2,wg:2}}};
   for(const s of['U','C']){for(const k in w.st)if(w.st[k].side===s)w.nat[s].all+=w.st[k].all;tally(w,s)}
   for(const[n,s,g,at,k,q,staff]of data.start.armies){const a=raise(w,s,at,k,null,n,q);a.g=g;w.P[g].at='army';a.staff=staff?staff.split(' '):[];for(const x of a.staff)w.P[x].at='army';a.stance=w.P[g].bold>.74?'strike':'hold'}
+  for(const s of['U','C'])for(const d in data.start.desk[s])seat(w,s,d,data.start.desk[s][d]);
   tell(w,'*','start','The war has begun.');for(const s of['U','C'])if(s!==me)think(w,s);return w}
 // what a saved war leaves out, put back
 export function link(w){Object.defineProperty(w,'region',{enumerable:false,configurable:true,value:k=>{const p=spot(k);return p.at[1]>-81.6?'E':['MO','AR','TX','KS'].includes(p.st)||p.at[1]<-91.5?'T':'W'}});return w}
 export const pack=w=>JSON.stringify(w,(k,v)=>k==='data'?undefined:typeof v==='number'?Math.round(v*1000)/1000:v);
-export const unpack=(s,data)=>{const w=JSON.parse(s);w.data=data;return link(w)};
+export const unpack=(s,data)=>{const w=JSON.parse(s);w.data=data;for(const s of['U','C'])w.nat[s].desk??={};return link(w)};
 // ---- the clock. Returns when a day has passed, or something needs an answer (w.stop), or the month is over (w.phase is 'plan').
 export function start(w){w.phase='run';w.day=0;w.q=[];w.news=[];w.shift=0;w.from=Object.fromEntries(['U','C'].map(s=>[s,{will:w.nat[s].will,price:w.nat[s].price,men:under(w,s)}]))}
 export function tick(w){if(w.stop||w.over||w.phase!=='run')return;
@@ -33,7 +35,7 @@ export function tick(w){if(w.stop||w.over||w.phase!=='run')return;
   if(w.late&&!w.q.length){w.late=0;week(w);if(w.day<28)for(const s of['U','C'])if(s!==w.me)replan(w,s,null)}
   if(w.me&&!w.stop&&!w.q.length)alarm(w)}
 // the player is woken when an enemy army comes close to a city that matters and new orders could still help
-function alarm(w){if(w.day>25)return;for(const k in board().places){const p=spot(k);if(w.at[k].own!==w.me||p.v<4&&w.nat[w.me].seat!==k||w.warned?.[k]===w.t)continue;const f=w.A.find(a=>a.s!==w.me&&(a.leg?a.leg.to===k||a.goal?.to===k&&miles(a.at,k)<70:0)&&!a.leg.pass&&a.k>6);if(f){(w.warned??={})[k]=w.t;const have=w.A.filter(a=>a.s===w.me&&a.at===k);if(have.reduce((n,a)=>n+a.k,0)>f.k*1.2)continue;w.stop={type:'alarm',at:k,k:Math.round(f.k*between('scouts',.8,1.3)),from:f.at};return}}}
+function alarm(w){if(w.day>25)return;for(const k in board().places){const p=spot(k);if(w.at[k].own!==w.me||p.v<4&&w.nat[w.me].seat!==k&&!w.data.ports[k]||w.warned?.[k]===w.t)continue;const f=w.A.find(a=>a.s!==w.me&&(a.leg?a.leg.to===k||a.goal?.to===k&&miles(a.at,k)<70:0)&&!a.leg.pass&&a.k>(p.v<4?2:6)&&(p.v>=4||w.nat[w.me].seat===k||a.leg?.m==='water'));if(f){const sea=f.leg?.m==='water';(w.warned??={})[k]=w.t;const have=w.A.filter(a=>a.s===w.me&&a.at===k);if(have.reduce((n,a)=>n+a.k,0)>f.k*1.2)continue;w.stop={type:'alarm',at:k,k:Math.round(f.k*between('scouts',.8,1.3)),from:f.at,sea};return}}}
 export function answer(w,v){const s=w.stop;w.stop=null;if(!s)return;
   if(s.type==='alarm')w.stop={type:'after',at:s.at,alarm:1};
   else if(s.type==='battle'){contact(w,s.c,v)}
@@ -45,7 +47,7 @@ function tools(w){const x={mood:(s,d,why)=>mood(w,s,d,why),state:(s,k,d,why)=>w.
     align:s=>{if(!w.neutral)return;w.neutral=0;for(const k in board().places)if(w.at[k].own==='N')w.at[k].own=s;for(const k in w.st)if(w.st[k].side==='N'){w.st[k].side=s;w.nat[other(s)].depot+=9}tally(w,s)}};return x}
 export function decide(w,s,id,i){const d=w.data.decisions.find(d=>d.id===id),o=d.opts[i];if(w.decided[id]&&w.decided[id].i===i)return;o.go(w,tools(w));w.decided[id]={i,t:w.t,stay:o.stay?1:0};w.story.push({t:w.t,s,text:d.title+': '+o.l.toLowerCase()+'.'})}
 export const openDecisions=(w,s)=>w.data.decisions.filter(d=>d.side===s&&(!w.decided[d.id]||w.decided[d.id].stay)&&d.when(w));
-function close(w){monthHome(w);monthAbroad(w,tell);monthPeople(w,(s,k,t)=>tell(w,s,k,t));
+function close(w){for(const s of['U','C'])monthDesks(w,s);monthHome(w);monthAbroad(w,tell);monthPeople(w,(s,k,t)=>tell(w,s,k,t));
   // a man away from the wars too long is asked for by nobody; an unlucky one is asked for by the legislature
   for(const a of w.A){const p=w.P[a.g];if(p&&p.rep.capital<-1.5&&p.rep.press<0&&happens('politics',.3)){tell(w,a.s,'politics',`Members of the legislature demand that ${p.name} be removed.`);mood(w,a.s,-.7,'Demands to remove '+p.name)}}
   const x=tools(w);for(const e of w.data.events){const d=w.done[e.id];if(d!==undefined&&(!e.again||w.t-d<e.again))continue;if(e.when(w)&&happens('story',e.p)){w.done[e.id]=w.t;e.go(w,x)}}
@@ -78,6 +80,9 @@ export function verdict(w){const o=w.over,me=w.me;let win=null,apart=false,terms
   if(o.how==='defeat'){win=other(o.loser);apart=win==='C'}else if(o.how==='treaty'){apart=!!terms.apart;win=apart?'C':'U'}else if(o.how==='talks'){apart=true;win='C'}else{apart=true;win='C'}
   return{win,apart,mine:me===win,months:o.t+1}}
 
+// two
+// three
+// four
 // two
 // three
 // four

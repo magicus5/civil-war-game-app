@@ -1,5 +1,6 @@
 // The board: places and the ways between them. Owns who holds each place and which railroads are broken.
 import{clamp}from'./chance.js';
+import{aid}from'./staff.js';
 export const other=s=>s==='U'?'C':'U';
 let B=null; // the fixed part, shared by every war in this session
 export function setBoard(map){B={places:map.places,links:map.links,near:{}};for(const k in map.places)B.near[k]=[];
@@ -48,18 +49,28 @@ export function route(w,s,from,to,{k=20,pace=1,shy=true}={}){
 export const reach=(w,a,pace=1)=>Object.fromEntries(Object.entries(route(w,a.s,a.at,undefined,{k:a.k,pace}).best).filter(q=>!q[0].endsWith('~')));
 // Supply spreads out from a side's home cities over ways it holds. The number is cost in "railroad miles".
 export function lines(w,s){const cost={},from={},open=[];
+  const stock=(k,v)=>w.at[k].depot&&w.at[k].depot.left<=0&&w.at[k].own===s?Math.min(v,150):v; // a depot is a town with food and powder piled up in it
   for(const k in B.places){const p=B.places[k];if(w.at[k].own===s&&p.own===s&&p.v>=3&&!w.at[k].siege){cost[k]=0;open.push(k)}}
   const done=new Set;while(open.length){let bi=0;for(let i=1;i<open.length;i++)if(cost[open[i]]<cost[open[bi]])bi=i;const c=open.splice(bi,1)[0];if(done.has(c))continue;done.add(c);
     if(w.at[c].siege&&cost[c]>0)continue;
     if(cost[c]&&armiesAt(w,c,other(s)).length)continue;
-    if(w.nat[s].navy&&B.sail[c])for(const n in B.sail[c])if(!done.has(n)&&(w.at[n].own===s||armiesAt(w,n,s).length)){const v=cost[c]+15+.3*B.sail[c][n];if(cost[n]===undefined||v<cost[n]){cost[n]=v;from[n]=c;open.push(n)}}
+    if(w.nat[s].navy&&B.sail[c])for(const n in B.sail[c])if(!done.has(n)&&(w.at[n].own===s||armiesAt(w,n,s).length)){const v=stock(n,cost[c]+15+.3*B.sail[c][n]);if(cost[n]===undefined||v<cost[n]){cost[n]=v;from[n]=c;open.push(n)}}
     for(const[n,l]of B.near[c]){if(done.has(n))continue;const mine=w.at[n].own===s||armiesAt(w,n,s).length;if(!mine||w.at[n].siege&&w.at[n].siege.s!==s&&!(l.sea&&w.nat[s].navy))continue;
       const per=Math.min(l.rail&&w.at[n].own===s&&!w.broke[l.i]?1:99,l.river&&(w.nat[s].navy||w.at[n].own===s&&w.at[c].own===s)?.6:99,l.road?(l.hill?7:4.5)/Math.max(.75,wet(w)):99);if(per>50)continue;
-      const v=cost[c]+per*l.mi;if(cost[n]===undefined||v<cost[n]){cost[n]=v;from[n]=c;open.push(n)}}}
+      const v=stock(n,cost[c]+per*l.mi);if(cost[n]===undefined||v<cost[n]){cost[n]=v;from[n]=c;open.push(n)}}}
   return{cost,from}}
 export const FED=['Well supplied','Supply strained','Short of food','Starving'];
-export function fed(w,a,L){const c=L.cost[a.at];if(c===undefined)return 3;const v=c*Math.max(1,a.k/80);const f=v<210?0:v<360?1:v<620?2:3;return f===3&&a.k<45?2:f} // small forces live off the country
+// What the farms around a place can feed, in thousand men: more after the harvest, less in the hills, less where armies have already eaten.
+const HARVEST=[.5,.4,.4,.5,.7,.9,1.2,1.3,1.4,1.3,.9,.7];
+export const plenty=(w,k,s)=>{const l=B.near[k].filter(q=>q[1].road),hill=l.length?l.filter(q=>q[1].hill).length/l.length:0;return(8+3*B.places[k].v)*HARVEST[month(w)]*(1-.3*hill)*(B.places[k].own===other(s)?.85:1.1)};
+export const country=(w,k,s)=>plenty(w,k,s)*(1-(w.at[k].bare||0));
+// How an army would eat at k. f: 0 well supplied to 3 starving. land: it lives off the country, which can feed cap thousand of the men there.
+export function feed(w,a,L,k=a.at){const c=(L.cost[k]??9999)*(1-.22*aid(w,a.s,'supply'))*Math.max(1,a.k/80),f=c<210?0:c<360?1:c<620?2:3;if(f<2)return{f,c};
+  const cap=country(w,k,a.s),men=a.k+w.A.reduce((n,x)=>n+(x!==a&&x.s===a.s&&x.at===k&&!x.leg?x.k:0),0),g=men<=cap?1:men<=cap*3?2:3;return{f:Math.min(f,g),land:g<=f?1:0,cap,men,c}}
+export const fed=(w,a,L)=>feed(w,a,L).f;
+export function lasts(w,k,s,men){const top=plenty(w,k,s);let b=w.at[k].bare||0,n=0;while(n<26&&men<=top*(1-b)){b+=.05*men/top;n++}return n}
 export const trace=(L,k)=>{const o=[k];while(L.from[k]&&o.length<60)o.push(k=L.from[k]);return o};
+export const coastalPlace=k=>B.near[k].some(q=>q[1].sea);
 export function breakRail(w,l,weeks){w.broke[l.i]=Math.max(w.broke[l.i]||0,weeks)}
 export function mend(w){for(const i in w.broke)if(--w.broke[i]<=0)delete w.broke[i]}
 export const strongholds=(w,s)=>Object.keys(B.places).filter(k=>w.at[k].own===s&&B.places[k].v>=3);

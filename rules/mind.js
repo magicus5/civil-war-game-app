@@ -1,12 +1,13 @@
 // The other president. He gives orders through the same functions as the player, sees what his side could see, and thinks again after every battle.
 import{draw,happens,clamp,between,swing,total}from'./chance.js';
-import{board,spot,say,roads,link,other,armiesAt,route,reach,lines,miles,month,works,wet}from'./board.js';
+import{board,spot,say,roads,link,other,armiesAt,route,reach,lines,miles,month,works,wet,country,coastalPlace}from'./board.js';
 import{strong,sides}from'./battle.js';
-import{order,halt,raise,merge,split,raid,paceOf,nameFor,dissolve}from'./field.js';
+import{order,halt,raise,merge,split,raid,paceOf,nameFor,dissolve,fortify,stockpile,building}from'./field.js';
 import{succeed,who,fame,seenSkill,free,senior,cost,rate,last}from'./people.js';
 import{favor,court,press,speak,lobby,appoint,sackCost,field,mood,ports}from'./home.js';
 import{act,recognitionOdds,offer,weigh,position}from'./abroad.js';
 import{decide,openDecisions}from'./war.js';
+import{unseat,fillDesks}from'./staff.js';
 const near=(w,k,s,r)=>w.A.filter(a=>a.s===s&&miles(a.at,k)<r);
 const sum=(l,f)=>l.reduce((n,x)=>n+f(x),0);
 // what scouts would make of an enemy: right on average, wrong in each case
@@ -39,7 +40,7 @@ function plan(w,s,L0,L){const N=w.nat[s],o=other(s),pushy=(s==='U'?.12+(w.t>30?.
     for(const k in R){const d=R[k];if(d>30||k===a.at)continue;const own=w.at[k].own;if(own==='N'){if(happens('plan',s==='C'?.04:.004)&&w.t>=2){}else continue}
       const D=armiesAt(w,k,o);if(own===s&&!D.length)continue;const pal=sum(L0.filter(x=>x!==a&&x.goal?.to===k),strong)+sum(L0.filter(x=>x!==a&&!x.goal&&miles(x.at,k)<34),x=>strong(x)*.45);const q=odds(w,a,k,pal);
       if(guard.has(a)&&(miles(k,seat)>75||!D.length&&miles(k,seat)>32))continue;
-      const c=L.cost[a.at]===undefined?500:(L.cost[k]??(Math.min(...roads(k).map(([n,l])=>(L.cost[n]??900)+(l.rail?l.mi*1.5:l.mi*4.5)))));
+      const c0=L.cost[a.at]===undefined?500:(L.cost[k]??(Math.min(...roads(k).map(([n,l])=>(L.cost[n]??900)+(l.rail?l.mi*1.5:l.mi*4.5)))));const c=a.k<=country(w,k,s)?Math.min(c0,330):c0;
       const home=w.region(k)===a.zone;if(!home&&d>9)continue;let v=worth(w,s,k)*(home?1:.5)+(D.length?2.2+sum(D,x=>x.worn>.35?2.5:0):0)-d*.3-Math.max(0,c-260)*.016-exposed-(claimed[k]?(D.length?1:6):0);
       const need=(D.length?.2:.35+(w.at[k].gar>3?.25:0))-pushy-(bold-.5)*.45+Math.max(0,.52-a.q)*1.5;v*=clamp((q.r-need)*2.4+.45,0,1.35);if(D.length&&q.r<need-.1)v=0;
       if(boatsOnly(k,a,w)&&a.k>45)v*=.3;v*=between('plan',.72,1.28);if(v>bv){bv=v;best=[k,q,D]}}
@@ -63,11 +64,16 @@ function marshal(w,s){const N=w.nat[s],o=other(s),mine=w.A.filter(a=>a.s===s);
 const need=(w,k,s)=>{const z=w.region(k),f=t=>sum(w.A.filter(a=>a.s===t&&a.zone===z),strong)+4;return f(other(s))/f(s)*({E:1,W:1,T:.45}[z])*6+danger(w,k,s,130)*.06+spot(k).v*.5};
 export function pickMan(w,s,at,k=10){const l=free(w,s).filter(g=>k<20||w.P[g].rank>=2);return l.sort((x,y)=>val(w,y,at)-val(w,x,at))[0]}
 const val=(w,g,at)=>{const p=w.P[g];return seenSkill(p)+p.rank*.55+p.rep.capital*.5+(at&&p.near===w.region(at)?.6:0)};
-function posts(w,s){const N=w.nat[s];for(const a of w.A.filter(a=>a.s===s).sort((x,y)=>y.k-x.k)){const p=who(w,a.g);if(!p||N.fav<1)continue;const m=(p.rep.press+p.rep.capital*1.4+p.rep.army*.5)/2.9+(seenSkill(p)-5)*.22;if(m<-.05&&happens('posts',.5)||p.rep.capital<-1.4&&happens('posts',.35)||happens('posts',.16)){const urgent=m<-.05;const c=cost(w,a.g);const g=[...a.staff,...free(w,s)].filter(g=>w.P[g].rank>=2||a.k<20).sort((x,y)=>val(w,y,a.at)-val(w,x,a.at))[0];if(g&&val(w,g,a.at)>val(w,a.g,a.at)+(urgent?.35:1.5)&&N.fav>=c){replace(w,a,g,1);return}}}}
-export function replace(w,a,g,quiet){const s=a.s,N=w.nat[s],old=a.g,c=old?cost(w,old):0;if(N.fav<c)return false;favor(w,s,-c);const from=w.A.find(x=>x.g===g&&x!==a);if(from){from.g=null;from.staff=from.staff.filter(x=>x!==g);a.staff=a.staff.filter(x=>x!==g);succeed(w,from)}
+function posts(w,s){const N=w.nat[s];for(const a of w.A.filter(a=>a.s===s).sort((x,y)=>y.k-x.k)){const p=who(w,a.g);if(!p||N.fav<1)continue;const m=(p.rep.press+p.rep.capital*1.4+p.rep.army*.5)/2.9+(seenSkill(p)-5)*.22;if(m<-.05&&happens('posts',.5)||p.rep.capital<-1.4&&happens('posts',.35)||happens('posts',.16)){const urgent=m<-.05;const c=cost(w,a.g);const g=[...a.staff,...free(w,s),...Object.values(N.desk||{}).filter(g=>g&&!w.P[g].indoor)].filter(g=>w.P[g].rank>=2||a.k<20).sort((x,y)=>val(w,y,a.at)-val(w,x,a.at))[0];if(g&&val(w,g,a.at)>val(w,a.g,a.at)+(urgent?.35:1.5)&&N.fav>=c){replace(w,a,g,1);return}}}}
+export function replace(w,a,g,quiet){const s=a.s,N=w.nat[s],old=a.g,c=old?cost(w,old):0;if(N.fav<c)return false;favor(w,s,-c);unseat(w,g);const from=w.A.find(x=>x.g===g&&x!==a);if(from){from.g=null;from.staff=from.staff.filter(x=>x!==g);a.staff=a.staff.filter(x=>x!==g);succeed(w,from)}
   for(const x of w.A)x.staff=x.staff.filter(y=>y!==g);a.staff=a.staff.filter(x=>x!==g);if(old){const P=w.P[old];P.at='bench';rate(w,old,'capital',-.35,'Removed from command');rate(w,old,'press',-.25,'Removed from command');if(P.rep.army>.5){a.m=clamp(a.m-.04*P.rep.army,.05,1)}mood(w,s,-Math.max(0,P.rep.press)*.5,`${P.name} was removed`)}a.g=g;w.P[g].at='army';a.half=0;a.warned=0;a.settle=2;
   w.news.push({t:w.t,wk:1,s:'*',kind:'people',text:`${w.P[g].name} now commands ${a.n}${old?' in place of '+last(w,old):''}.`,at:a.at,big:a.k>25});return true}
-function govern(w,s){const N=w.nat[s],o=other(s),U=s==='U';
+// forts where the enemy could come from the sea or is already near, and depots where men go hungry
+function build(w,s){const N=w.nat[s],o=other(s);if(N.fav<2)return;const L=lines(w,s);
+  const h=w.A.find(a=>a.s===s&&a.sup>=2&&!a.leg&&w.at[a.at].own===s&&(L.cost[a.at]??9999)<1000&&(L.cost[a.at]??0)>210);if(h&&happens('plan',.6)&&stockpile(w,h.at))return;
+  if(building(w,s).length>=2||!happens('plan',w.nat[o].navy?.6:.12))return;const l=Object.keys(w.at).filter(k=>w.at[k].own===s&&spot(k).own===s&&!w.at[k].siege&&works(w,k)<2.9&&spot(k).v+(w.data.ports[k]?1:0)>=2);
+  const f=k=>spot(k).v+danger(w,k,s,110)*.05-works(w,k)*1.2+(w.nat[o].navy&&coastalPlace(k)?2:0);const k=l.sort((x,y)=>f(y)-f(x))[0];if(k)fortify(w,k)}
+function govern(w,s){const N=w.nat[s],o=other(s),U=s==='U';fillDesks(w,s);build(w,s);
   N.war=U?clamp(2+Math.floor(w.t/12),0,4):3;N.tax=U?(w.t>12?3:2):(N.price>3?3:2);N.print=2+(N.owed>.05?1:0);if(U){N.build=w.t<20?3:2;for(const z in N.watch){N.watch[z]=clamp(Math.round(sum(Object.keys(w.data.ports).filter(k=>w.data.ports[k][0]===z&&w.at[k].own===o),k=>w.data.ports[k][1])),0,4)}}else for(const z in N.risk)N.risk[z]=N.runners>.5?3:N.runners>.3?2:1;
   for(const d of openDecisions(w,s)){if(w.decided[d.id])continue;const i=d.mind(w,N,p=>happens('plan',p));if(i>=0)decide(w,s,d.id,i)}
   let n=0;while(N.fav>=2&&n++<3){const st=Object.keys(w.st).filter(k=>w.st[k].side===s&&w.st[k].wear>55).sort((a,b)=>w.st[b].wear*w.st[b].all-w.st[a].wear*w.st[a].all)[0];const r=draw('politics');

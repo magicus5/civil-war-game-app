@@ -22,7 +22,7 @@ export function trade(w){const s=other(w.sailor),N=w.nat[s],W=watch(w);let got=0
 export function monthHome(w,tell){const T=trade(w);for(const s of['U','C']){const N=w.nat[s],O=w.nat[other(s)],n=under(w,s),sail=s===w.sailor;
     // money, in millions a month
     const homes=Object.keys(board().places).filter(k=>spot(k).own===s&&spot(k).v>=3),kept=homes.filter(k=>w.at[k].own===s).length/homes.length;
-    const pay=(sail?.105*n*(.6+.4*N.price):.075*n*Math.sqrt(N.price)),make=N.war*(sail?5:2.2),fleet=sail?1+N.build*3.4:0,need=pay+make+fleet;
+    const yard=Object.values(w.at).filter(P=>P.own===s&&(P.build||P.depot)).length*(sail?1.2:.6);const pay=(sail?.105*n*(.6+.4*N.price):.075*n*Math.sqrt(N.price)),make=N.war*(sail?5:2.2),fleet=sail?1+N.build*3.4:0,need=pay+make+fleet+yard;
     const tax=(sail?13+N.tax*8:1.5+N.tax*3.4)*(.45+.55*kept)*(N.will/65)*(1+able(w,s,'treasury')),abroad=sail?5:T.got*9*(N.cotton??1);
     const loan=Math.max(0,(sail?34:13)*clamp((N.will-22)/42,0,1.25)*(1+able(w,s,'treasury')*2)*(sail?1:Math.max(.15,1-w.t*.022))+(N.loan||0));
     const gap=Math.max(0,need-tax-abroad-loan),paper=gap*(.25+.1875*N.print),owed=gap-paper;N.owed=owed/need;

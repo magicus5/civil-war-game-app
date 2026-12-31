@@ -1,9 +1,10 @@
 // Armies: orders, marching, contact, retreats, sieges, supply. Moves day by day; stops when a player has something to decide.
 import{draw,happens,clamp,between,swing}from'./chance.js';
-import{board,spot,say,roads,link,armiesAt,other,route,lines,fed,mend,breakRail,miles,wet,works,month,guardOf}from'./board.js';
+import{board,spot,say,roads,link,armiesAt,other,route,lines,feed,fed,mend,breakRail,miles,wet,works,month,guardOf,plenty}from'./board.js';
 import{jockey,fight,grade,strong,sides,pickPlan,KIND,PLANS}from'./battle.js';
 import{who,last,rate,fall,senior,succeed,crew,learn,fame,officers,TRAITS}from'./people.js';
 import{mood}from'./home.js';
+import{aid}from'./staff.js';
 export const army=(w,id)=>w.A.find(a=>a.id===id);
 export const num=k=>(k<1.5?'about 1,000':Math.round(k)+',000');
 export const tell=(w,s,kind,text,at,big)=>w.news.push({t:w.t,wk:Math.min(4,Math.floor(w.day/7)+1),s,kind,text,at,big});
@@ -11,16 +12,17 @@ export const paceOf=(w,a)=>{const p=who(w,a.g);return clamp((p?.8+.045*p.move:.9
 let next=1;
 export function raise(w,s,at,k,g,name,q){const a={id:'a'+(w.ids=(w.ids||0)+1),s,zone:w.region(at),n:name,g,at,k,q:q??.28,m:.62,worn:0,dug:0,sup:0,staff:[],stance:'hold',pri:1};if(g){w.P[g].at='army'}w.A.push(a);crew(w,a);return a}
 export function dissolve(w,a,to){for(const g of officers(w,a))if(w.P[g].at==='army')w.P[g].at='bench';w.A=w.A.filter(x=>x!==a);for(const x of w.A)if(x.goal?.mate===a.id)x.goal=null}
-export function merge(w,a,b){const k=a.k+b.k,mix=f=>(a[f]*a.k+b[f]*b.k)/k;for(const f of['q','m','worn'])b[f]=mix(f);b.k=k;b.dug=Math.min(b.dug,1);const l=senior(w,[...officers(w,a),...officers(w,b)]);w.A=w.A.filter(x=>x!==a);
+export function merge(w,a,b){const k=a.k+b.k,mix=f=>(a[f]*a.k+b[f]*b.k)/k;for(const f of['q','m','worn'])b[f]=mix(f);b.k=k;b.dug=Math.min(b.dug,1);const l=senior(w,[...new Set([...officers(w,a),...officers(w,b)])]);w.A=w.A.filter(x=>x!==a);
+  if(l[0]&&(!b.g||w.P[l[0]].rank>w.P[b.g].rank))b.g=l[0];for(const x of w.A)if(x.meet===a.id)x.meet=b.id===x.id?null:b.id;
   b.staff=l.filter(g=>g!==b.g).slice(0,4);for(const g of l)if(g!==b.g&&!b.staff.includes(g))w.P[g].at='bench';for(const x of w.A)if(x.goal?.mate===a.id)x.goal=null;return b}
 export function split(w,a,n,g,name){n=clamp(n,1,a.k-1);a.k-=n;const inStaff=a.staff.includes(g);a.staff=a.staff.filter(x=>x!==g);const b=raise(w,a.s,a.at,n,g,name,a.q);b.m=a.m;b.worn=a.worn;b.sup=a.sup;if(a.leg)b.at=a.at;return b}
 export const nameFor=(w,s,k,g)=>{const p=spot(k),l=w.data.customs[s],n='Army of '+(l[p.st]||'the '+p.l);return w.A.some(a=>a.n===n)?(g?last(w,g)+'’s command':'Force at '+p.l):n};
 // give an order. how: storm, careful, turn, or march
 export function order(w,a,to,how='careful',mate){if(a.at===to&&!mate){a.goal=null;a.leg=null;return null}const r=route(w,a.s,a.at,to,{k:a.k,pace:paceOf(w,a),shy:true})||null;if(!r)return null;
-  a.goal={to,how,mate};a.path=r.path;a.leg=null;const p=who(w,a.g),late=Math.max(0,(5.5-(p?.move||4))*.55*between('march',.3,1.3)+(a.half?3.5:0)-(p?.bold>.7?.6:0));a.wait=late;a.eta=r.days+late;return r}
+  a.goal={to,how,mate};a.path=r.path;a.leg=null;const p=who(w,a.g),late=Math.max(0,(5.5-(p?.move||4))*.55*between('march',.3,1.3)*(1-.5*aid(w,a.s,'chief'))+(a.half?3.5:0)-(p?.bold>.7?.6:0));a.meet=null;a.wait=late;a.eta=r.days+late;return r}
 export const halt=a=>{a.goal=null;a.leg=null;a.path=null;a.wait=0};
 function reroute(w,a){const r=a.goal&&route(w,a.s,a.at,a.goal.mate?army(w,a.goal.mate)?.at||a.goal.to:a.goal.to,{k:a.k,pace:paceOf(w,a)});if(!r||!r.path.length){halt(a);return}a.path=r.path}
-export function day(w){
+export function day(w){for(const a of w.A.slice())if(a.meet)together(w,a);
   for(const a of w.A.slice().sort(()=>draw('march')-.5)){if(!w.A.includes(a))continue;
     if(!a.goal){if(a.stance==='strike')pounce(w,a);continue}
     if(a.wait>0){a.wait--;continue}
@@ -34,6 +36,8 @@ export function day(w){
     if(meet){w.q.push({L:[a.id],D:[meet.id],at:a.leg.x/a.leg.d>.5?a.leg.to:a.at,from:a.at,how:a.goal.how});continue}
     while(a.leg&&a.leg.x>=a.leg.d){const over=a.leg.x-a.leg.d;if(!enter(w,a,over))break}}
 }
+// two forces told to become one where their roads end
+export function together(w,a){const b=army(w,a.meet);if(!b){a.meet=null;return}if(a.at===b.at&&!a.leg&&!b.leg&&!a.goal&&!b.goal){const[x,y]=a.k>b.k?[b,a]:[a,b];y.meet=null;merge(w,x,y);tell(w,y.s,'march',`${x.n} has joined ${y.n} at ${say(y.at)}, now ${num(y.k)} strong.`,y.at,1);return}if((a.goal?.to||a.at)!==(b.goal?.to||b.at))a.meet=null}
 // come to the end of a stretch. True if the force goes straight on.
 function enter(w,a,over){const k=a.leg.to,pass=a.leg.pass;a.from=a.at;
   if(pass){a.at=k;const n=a.path[0];if(!n){a.leg=null;return false}a.path.shift();a.leg={to:n.to,from:k,m:n.m,d:Math.max(.05,n.d),x:over,pass:n.pass};return true}
@@ -44,10 +48,22 @@ function enter(w,a,over){const k=a.leg.to,pass=a.leg.pass;a.from=a.at;
   if(k===a.goal.to&&!a.goal.mate)halt(a);return false}
 export function violate(w,s,k){if(!w.neutral)return;w.neutral=0;const o=other(s),st=spot(k).st;for(const n in board().places)if(w.at[n].own==='N')w.at[n].own=o;w.st[st].side=o;w.st[st].wear=Math.max(20,w.st[st].wear-10);w.st[st].mood=(w.st[st].mood||0)+8;
   mood(w,o,1.5,'A neutral state turned to our side');mood(w,s,-1.5,'Neutral ground was entered first by our army');tell(w,'*','state',`${w.data.sides[s].adj} troops have entered neutral ${w.data.states[st].name} at ${say(k)}. The state calls on the other side for help.`,k,1)}
+// the strength of a garrison behind its works. Forts count double against men in boats, less as the fleet grows.
+const wallOf=(w,k,s,boats)=>w.at[k].gar*(1+works(w,k)*.95)*(boats?1+works(w,k)*.8*clamp(1.6-(w.nat[s].ships||0)/130,0,1.3):1);
+const siegeOdds=(w,k,kA,gar,wk,fleet)=>clamp(.17*Math.log(kA/(gar*(1+works(w,k)*.8)))-.04*works(w,k)-(spot(k).v>=4?.1:0)+.05*wk+.12*fleet,.01,.85);
+// If side s put all it can carry ashore at k today, after how many weeks would the place more likely than not have fallen? 0 is at once; 12 is held for months.
+export function holdsOut(w,k,s,n){const P=w.at[k],D=armiesAt(w,k,other(s)),kA=n*.62,wall=wallOf(w,k,s,1);if(D.length&&D.reduce((q,d)=>q+strong(d),0)+P.gar*.6>kA*.55)return 12;if(P.gar<.35||kA*1.4>wall*(4+works(w,k)*2))return 0;let left=1;for(let wk=1;wk<12;wk++){left*=1-siegeOdds(w,k,kA*(1-.01*wk),(P.gar+D.reduce((q,d)=>q+d.k,0))*.93**wk,wk,w.nat[s].ships>90?1:0);if(left<.5)return wk}return 12}
+export const coastal=(w,k)=>roads(k).some(q=>q[1].sea);
+// building: works rise a level in about nine weeks, or five under a good engineer. A depot takes four weeks.
+export const building=(w,s)=>Object.keys(w.at).filter(k=>w.at[k].own===s&&w.at[k].build);
+export const depots=(w,s)=>Object.keys(w.at).filter(k=>w.at[k].own===s&&w.at[k].depot);
+export const weeksToBuild=(w,s)=>Math.round(9/(1+.8*aid(w,s,'works')));
+export function fortify(w,k){const P=w.at[k],N=w.nat[P.own];if(P.build||works(w,k)>=3||N.fav<1||building(w,P.own).length>=4)return false;N.fav-=1;P.build=Math.min(3,Math.floor(works(w,k)+.01)+1);return true}
+export function stockpile(w,k){const P=w.at[k],N=w.nat[P.own];if(P.depot||N.fav<1||depots(w,P.own).length>=4)return false;N.fav-=1;P.depot={left:4};return true}
 function arrive(w,a,k,boats){const P=w.at[k],p=spot(k);if(P.own==='N')violate(w,a.s,k);if(P.own===a.s)return;
-  const wall=P.gar*(1+works(w,k)*.95)*(boats?1+works(w,k)*.8*clamp(1.6-(w.nat[a.s].ships||0)/130,0,1.3):1),fleet=boats&&w.nat[a.s].navy?1.4:1;if(P.gar<.35||strong(a)*fleet>wall*(4+works(w,k)*2)){a.k-=Math.min(a.k*.05,P.gar*.25);capture(w,k,a);return}
+  const wall=wallOf(w,k,a.s,boats),fleet=boats&&w.nat[a.s].navy?1.4:1;if(P.gar<.35||strong(a)*fleet>wall*(4+works(w,k)*2)){a.k-=Math.min(a.k*.05,P.gar*.25);capture(w,k,a);return}
   P.siege={s:a.s,wk:0};a.path=null;a.goal=null;tell(w,a.s,'siege',`${a.n} is before ${p.l}, held by a garrison of ${num(P.gar)}.`,k,p.v>=4);tell(w,other(a.s),'siege',`${p.l} is under siege by ${num(a.k)} men.`,k,p.v>=3)}
-export function capture(w,k,a){const P=w.at[k],p=spot(k),was=P.own,lost=P.gar;if(was===other(a.s))w.nat[a.s].moved=w.t;P.own=a.s;P.siege=null;const leave=p.own===a.s&&p.st!=='x'?Math.min(a.k*.06,.4+p.v*.2):Math.min(a.k*.1,.5+p.v*.45);a.k-=leave;P.gar=leave;P.since=w.t;
+export function capture(w,k,a){const P=w.at[k],p=spot(k),was=P.own,lost=P.gar;if(was===other(a.s))w.nat[a.s].moved=w.t;P.own=a.s;P.siege=null;P.build=null;P.depot=null;const leave=p.own===a.s&&p.st!=='x'?Math.min(a.k*.06,.4+p.v*.2):Math.min(a.k*.1,.5+p.v*.45);a.k-=leave;P.gar=leave;P.since=w.t;
   if(lost>1.5){w.nat[was].lost.men+=lost*.8;tell(w,'*','fall',`The garrison of ${p.l}, ${num(lost)} men, has surrendered.`,k)}
   if(p.v>=3||k===w.nat[was]?.seat){mood(w,a.s,p.v*.38,`${p.l} taken`);mood(w,was,-p.v*.42,`${p.l} lost`);if(a.g){rate(w,a.g,'press',.35+p.v*.09,`Took ${p.l}`,'win');rate(w,a.g,'capital',.25,`Took ${p.l}`,'win')}w.nat[a.s].trend+=p.v*.5;w.nat[was].trend-=p.v*.5;tell(w,'*','city',`${p.l} has fallen to ${a.g?last(w,a.g):'the '+w.data.sides[a.s].adj+' army'}.`,k,1)}
   else tell(w,'*','town',`${w.data.sides[a.s].adj} troops hold ${p.l}.`,k);
@@ -68,7 +84,7 @@ export function contact(w,c,answer){let[L,D]=group(w,c);if(!L.length)return;cons
     // friends at the same place, and friends near enough to hear the guns
     const fromHere=c.out?[]:w.A.filter(x=>x.s===s&&x!==a&&(x.leg?x.leg.to===c.at&&x.leg.x/x.leg.d>.6:x.at===c.at));L.push(...fromHere);c.L=L.map(x=>x.id);c.D=D.map(x=>x.id);c.came=[];
     for(const side of[s,o]){const here=side===s?L:D;for(const x of w.A.filter(x=>x.s===side&&!here.includes(x)&&!(x.goal&&x.leg)&&!w.at[x.at].siege)){const q=link(x.at,c.at)||(side===s&&x.at===a.at?{mi:0,road:1}:null);if(!q||!q.road&&!q.rail)continue;const near=q.mi<=(q.rail&&!w.broke[q.i]&&w.at[x.at].own===side?68:32);if(!near)continue;
-      const busy=roads(x.at).some(([n])=>n!==c.at&&armiesAt(w,n,other(side)).length),p=who(w,x.g);if(happens('guns',clamp(.22+.06*(p?.move||4)-(busy?.3:0)-(x.stance==='hold'?.05:0)+(x.at===a.at?.3:0),.05,.92))){here.push(x);(side===s?c.L:c.D).push(x.id);c.came.push([side,x.id,x.n,Math.round(x.k)]);halt(x);if(side===o)x.at=c.at;else{x.from=x.at}}}}
+      const busy=roads(x.at).some(([n])=>n!==c.at&&armiesAt(w,n,other(side)).length),p=who(w,x.g);if(happens('guns',clamp(.22+.06*(p?.move||4)-(busy?.3:0)-(x.stance==='hold'?.05:0)+(x.at===a.at?.3:0)+.12*aid(w,side,'chief'),.05,.92))){here.push(x);(side===s?c.L:c.D).push(x.id);c.came.push([side,x.id,x.n,Math.round(x.k)]);halt(x);if(side===o)x.at=c.at;else{x.from=x.at}}}}
     a.moving=!!a.leg;for(const d of D)d.moving=!!d.leg&&d.at!==c.at||!!d.leg;const how=c.how==='turn'&&c.met?'careful':c.how;const J=jockey(w,L,D,c.at,how);c.x=J.x;c.kind=c.out?'meeting':J.kind;c.why=J.why;
     const est=sides(w,L,D,c.at,c.kind),dp=who(w,est.d.g),ap=who(w,est.a.g),fear=est.x+swing('nerve',.25);
     // the one who came may think better of it
@@ -113,17 +129,21 @@ function settle(w,c,L,D,b){const s=L[0].s,o=other(s),p=spot(c.at),W=L.concat(D);
   w.shift=1;w.last=slim;if(w.me&&(b.kA+b.kD>=10||w.direct==='all'))w.stop={type:'report',b:slim}}
 export const men=k=>{const n=k*1000;return(n<1000?Math.max(50,Math.round(n/50)*50):n<10000?Math.round(n/100)*100:Math.round(n/500)*500).toLocaleString('en-US')};
 // ---- the week: food, sickness, rest, recruits, sieges
-export function week(w){const L={U:lines(w,'U'),C:lines(w,'C')};w.lines=null;mend(w);
-  for(const a of w.A.slice()){a.sup=a.leg&&a.leg.m!=='road'?0:fed(w,a,L[a.s]);const p=who(w,a.g),still=!a.goal,N=w.nat[a.s];
-    const fee=[.0028,.0055,.016,.05][a.sup]*(month(w)<3||month(w)===11?1.3:1)+(N.price>4?.0012*Math.min(6,N.price/4):0)+(100-N.will)*.00004;const gone=a.k*fee;a.k-=gone;N.lost.sick+=gone;
+export const feeOf=(w,s,sup)=>[.0028,.0055,.016,.05][sup]*(month(w)<3||month(w)===11?1.3:1)+(w.nat[s].price>4?.0012*Math.min(6,w.nat[s].price/4):0)+(100-w.nat[s].will)*.00004;
+export function week(w){const ate={};const L={U:lines(w,'U'),C:lines(w,'C')};w.lines=null;mend(w);
+  for(const a of w.A.slice()){const F=a.leg&&a.leg.m!=='road'?{f:0}:feed(w,a,L[a.s]);a.sup=F.f;a.land=F.land||0;const p=who(w,a.g),still=!a.goal,N=w.nat[a.s];
+    const gone=a.k*feeOf(w,a.s,a.sup);a.k-=gone;N.lost.sick+=gone;
     a.m=clamp(a.m+[.012,-.004,-.03,-.07][a.sup]*(a.sup?1:clamp(1.6-a.m,.2,1))+(p?.rep.army||0)*.004+(N.will-55)*.0002,.05,.97);
     a.worn=clamp(a.worn-(a.sup>1?0:still?.062:.022)*(a.sup===1?.6:1),0,1);a.dug=still?Math.min(4,a.dug+(month(w)<3?.7:1)):0;
-    if(a.q<.62)a.q+=.0095*(still?1.25:.7)*((p?.org||4)/5)*(((p?.tr)||[]).includes('martinet')?1.35:1);if(a.raid>0)a.raid--;
+    if(a.q<.62)a.q+=.0095*(still?1.25:.7)*((p?.org||4)/5)*(((p?.tr)||[]).includes('martinet')?1.35:1);if(a.raid>0)a.raid--;a.q=Math.min(.95,a.q+(a.q<.62?.004*aid(w,a.s,'camps'):0));if(a.land&&!a.leg)(ate[a.at]??={s:a.s,k:0}).k+=a.k;
     if(p){learn(p,'org',.008);if(!still)learn(p,'move',.012)}crew(w,a);if(a.k<.9)dissolve(w,a)}
+  for(const k in w.at){const P=w.at[k];if(ate[k])P.bare=Math.min(.8,(P.bare||0)+.05*ate[k].k/plenty(w,k,ate[k].s));else if(P.bare)P.bare=Math.max(0,P.bare-.02*(month(w)>4&&month(w)<10?1.6:.6));
+    if(P.build&&!P.siege&&!armiesAt(w,k,other(P.own)).length){P.dig=Math.min(P.build,Math.max(P.dig||0,spot(k).fort)+1/(9/(1+.8*aid(w,P.own,'works'))));if(P.dig>=P.build-.001){tell(w,P.own,'men',`The new works at ${say(k)} are finished.`,k,1);P.build=null}}
+    if(P.depot?.left>0&&!P.siege&&--P.depot.left<=0)tell(w,P.own,'men',`The depot at ${say(k)} is stocked. Armies near it will be fed from there.`,k,1)}
   for(const s of['U','C'])deal(w,s,L[s]);
   for(const k in w.at){const P=w.at[k],g=P.siege;if(!g)continue;const L1=armiesAt(w,k,g.s),D1=armiesAt(w,k,other(g.s));if(!L1.length){P.siege=null;continue}g.wk++;const a=L1.sort((x,y)=>y.k-x.k)[0],kA=L1.reduce((n,x)=>n+strong(x),0),wall=(P.gar+D1.reduce((n,x)=>n+x.k,0));
     a.k-=a.k*.008;P.gar*=.93;const fleet=w.nat[g.s].navy&&w.nat[g.s].ships>90&&roads(k).some(q=>q[1].sea||q[1].river)?1:0;
-    if(!D1.length){if(happens('siege',clamp(.17*Math.log(kA/(P.gar*(1+works(w,k)*.8)))-.04*works(w,k)-(spot(k).v>=4?.1:0)+.05*g.wk+.12*fleet,.01,.85)))capture(w,k,a)}
+    if(!D1.length){if(happens('siege',siegeOdds(w,k,kA,P.gar,g.wk,fleet)))capture(w,k,a)}
     else{for(const d of D1){d.sup=Math.max(d.sup,g.wk>3?3:g.wk>1?2:1)}if(kA<wall*.8&&happens('siege',.4)){P.siege=null;for(const x of L1)retreat(w,x,k)||0;tell(w,'*','siege',`The siege of ${say(k)} has been raised.`,k,1)}
       else if(g.wk>=5&&happens('siege',.12+.09*(g.wk-5))){const n=D1.reduce((q,x)=>q+x.k,0);w.nat[other(g.s)].lost.men+=n;for(const d of D1){for(const o of officers(w,d)){w.P[o].at='captured';w.P[o].back=w.t+6;rate(w,o,'press',-1,'Surrendered '+say(k),'loss');rate(w,o,'capital',-.9,'Surrendered '+say(k),'loss')}dissolve(w,d)}
         tell(w,'*','fall',`${say(k)} has surrendered with ${num(n)} men after a siege of ${g.wk} weeks.`,k,1);mood(w,g.s,3.5,`An army captured at ${say(k)}`);mood(w,other(g.s),-4,`An army lost at ${say(k)}`);rate(w,a.g,'press',.9,'Took '+say(k)+' and its army','win');rate(w,a.g,'capital',.8,'Took '+say(k)+' and its army','win');P.gar=0;capture(w,k,a)}}}
@@ -132,7 +152,7 @@ export function week(w){const L={U:lines(w,'U'),C:lines(w,'C')};w.lines=null;men
   for(const k in w.at){const P=w.at[k],p=spot(k);if(armiesAt(w,k,P.own).length&&p.v>=2)P.dig=Math.min(2,(P.dig??p.fort)+.03);if(P.own===p.own&&!P.siege&&P.gar<guardOf(k))P.gar+=guardOf(k)*.12;if(P.own!=='N'&&P.own!==p.own&&P.gar<.35+p.v*.2&&!armiesAt(w,k,P.own).length)P.gar+=.05;}}
 // recruits go out from the camps to the armies that can be reached, by need and by the priority the player set
 function deal(w,s,L){const N=w.nat[s];if(N.depot<.5)return;const l=w.A.filter(a=>a.s===s&&a.pri>0&&!(a.leg&&a.leg.m!=='road')&&(L.cost[a.at]??999)<420&&!w.at[a.at].siege);const give=Math.min(N.depot-(N.keep||0),N.depot*.42+2);if(give<=0||!l.length)return;const f=a=>a.pri*Math.sqrt(a.k)*(a.want||1),sum=l.reduce((n,a)=>n+f(a),0);
-  for(const a of l){const n=Math.min(give*f(a)/sum,a.k*.22+.5);if(n<.05)continue;a.q=(a.q*a.k+.2*n)/(a.k+n);a.m=(a.m*a.k+.62*n)/(a.k+n);a.worn=a.worn*a.k/(a.k+n);a.k+=n;N.depot-=n}}
+  for(const a of l){const n=Math.min(give*f(a)/sum,a.k*.22+.5);if(n<.05)continue;a.q=(a.q*a.k+(.19+.1*aid(w,s,'camps'))*n)/(a.k+n);a.m=(a.m*a.k+.62*n)/(a.k+n);a.worn=a.worn*a.k/(a.k+n);a.k+=n;N.depot-=n}}
 // cavalry against the railroads
 export function raid(w,a,l){const s=a.s,o=other(s),cap=Object.values(w.P).filter(p=>p.side===s&&p.cav&&p.since<=w.t&&['bench','army'].includes(p.at)).sort((x,y)=>(y.move+y.fight)-(x.move+x.fight));const p=cap.find(p=>!p.busy||p.busy<w.t)||null,g=p&&Object.keys(w.P).find(k=>w.P[k]===p);a.raid=2;if(p)p.busy=w.t;
   const x=(w.nat[s].horse-w.nat[o].horse)*1.6+((p?.move||4)-5)*.22+.45+(spot(l.a).own===s?.4:-.1)-(w.at[l.a].gar+w.at[l.b].gar)*.09,ok=draw('raid')<1/(1+Math.exp(-x*1.4)),wk=ok?Math.round(between('raid',2,6)):0;

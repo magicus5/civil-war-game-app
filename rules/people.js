@@ -1,6 +1,7 @@
 // Soldiers and politicians. Owns their standing, health and posts. Standing has three parts, because the three can disagree:
 // press (newspapers and the public), army (the men and officers), capital (the president's circle and the legislature).
 import{draw,happens,swing,clamp,between}from'./chance.js';
+import{unseat}from'./staff.js';
 export const AXES=['press','army','capital'];
 export const AXIS={press:'Newspapers and public',army:'His soldiers',capital:'The capital'};
 export const TRAITS={ // what a habit does. Numbers multiply gains or losses, or add a push every month
@@ -24,7 +25,7 @@ export function rate(w,g,ax,d,why,kind){const p=w.P[g];if(!p||!d)return;for(cons
   const e=p.led.find(e=>e.t===w.t&&e.wk===w.wk&&e.why===why);if(e)e[ax]=(e[ax]||0)+real;else p.led.unshift({t:w.t,wk:w.wk,why,[ax]:real});p.led.length=Math.min(p.led.length,14)}
 export const fame=p=>(p.rep.press+p.rep.army+p.rep.capital)/3;
 export const seenSkill=p=>{const k=clamp(p.known,0,1),pub=5+fame(p)*1.3;return p.fight*k+pub*(1-k)};
-export const free=(w,s)=>Object.keys(w.P).filter(g=>{const p=w.P[g];return p.side===s&&p.at==='bench'&&p.since<=w.t&&!p.cav});
+export const free=(w,s)=>Object.keys(w.P).filter(g=>{const p=w.P[g];return p.side===s&&p.at==='bench'&&p.since<=w.t&&!p.cav&&!p.indoor});
 export const officers=(w,a)=>[a.g,...a.staff].filter(Boolean);
 export const senior=(w,l)=>l.slice().sort((x,y)=>w.P[y].rank-w.P[x].rank||fame(w.P[y])-fame(w.P[x]));
 export function learn(p,k,n){p[k]=clamp(p[k]+n*(9.5-p[k])/5,1,9.5)}
@@ -32,9 +33,10 @@ export function learn(p,k,n){p[k]=clamp(p[k]+n*(9.5-p[k])/5,1,9.5)}
 export function fall(w,g,heat,where){const p=w.P[g],r=draw('fate');if(r>heat*(.5+p.bold))return null;
   const dead=happens('fate',.38);p.at=dead?'dead':'wounded';p.back=dead?999:w.t+1+Math.floor(between('fate',1,6));p.note=(dead?'Killed at ':'Wounded at ')+where+'.';
   if(dead&&fame(p)>.4)rate(w,g,'press',.5,'His death in battle');return dead?'killed':'wounded'}
-export function monthPeople(w,tell){for(const g in w.P){const p=w.P[g];if(p.at==='dead'||p.since>w.t)continue;
+export function monthPeople(w,tell){for(const g in w.P){const p=w.P[g];if(p.at==='dead'||p.at==='retired'||p.since>w.t)continue;
     for(const m of trait(p,'month'))for(const ax in m)p.rep[ax]=clamp(p.rep[ax]+m[ax]*(p.at==='army'?1:.3),-3,3);
     p.rep.press*=.965;p.rep.capital*=.985; // yesterday's news
+    if(p.old&&w.t>3&&p.at!=='retired'&&happens('fate',.14)){unseat(w,g);p.at='retired';p.note='Retired, old and unwell.';tell(p.side,'people',`${p.name} has retired. He is too old and too ill to go on.`);continue}
     if(p.at==='wounded'&&w.t>=p.back){p.at='bench';p.note='';tell(p.side,'people',`${p.name} has recovered and asks for a command.`)}
     if(p.at==='captured'&&w.t>=p.back&&w.deal>25){p.at='bench';p.note='';tell(p.side,'people',`${p.name} has been exchanged and is free to serve.`)}
     if(p.at==='army'&&happens('fate',.0035)){const dead=happens('fate',.35);p.at=dead?'dead':'wounded';p.back=w.t+3;p.note=dead?'Died of fever.':'Ill.';vacate(w,g);tell(p.side,'people',dead?`${p.name} has died of fever.`:`${p.name} is ill and must rest for some months.`)}

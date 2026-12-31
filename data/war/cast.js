@@ -1,8 +1,15 @@
 // The men of the war. Talents (fight, move, org, 1 to 9) are design judgments of the historical man; every new war shifts them at random.
 // bold 0 to 1. Habits (tr) are named in rules/people.js. rep: newspapers, army, capital, from -3 to 3, in June 1861 or when he appears.
 // "src" marks standings checked against words of the time (see SOURCES). The rest are general knowledge and still need that check.
-const row=([key,name,side,home,rank,since,fight,move,org,bold,tr,rep,near,bio,src,cav])=>({key,name,side,home,rank,since,fight,move,org,bold,tr:tr?tr.split(' '):[],rep,near,bio,src,cav});
+const row=([key,name,side,home,rank,since,fight,move,org,bold,tr,rep,near,bio,src,cav,indoor,old])=>({key,name,side,home,rank,since,fight,move,org,bold,tr:tr?tr.split(' '):[],rep,near,bio,src,cav,indoor,old});
 export const CAST=[
+['scott','Winfield Scott','U','VA',3,0,7.8,6,7.6,.35,'',[1.4,1.2,.4],'E','General in chief since 1841 and the hero of the Mexican War. At seventy-five he can no longer mount a horse. He would squeeze the South by river and blockade.','',0,1,1],
+['totten','Joseph G. Totten','U','CT',2,0,5,4,7.4,.3,'',[.2,.4,.6],'E','Chief engineer of the army since 1838. Most of the forts on the coast are his work.','',0,1],
+['meigs','Montgomery C. Meigs','U','PA',2,0,4.5,5,8.8,.5,'',[.6,.4,1.2],'E','The engineer who built the Washington aqueduct, and now quartermaster general. He is honest and never tired.','',0,1],
+['casey','Silas Casey','U','RI',2,2,4.3,4,7.4,.35,'',[.2,.3,.4],'E','An old regular who wrote the drill book, and teaches new regiments around Washington.','',0,1],
+['northrop','Lucius B. Northrop','C','SC',2,0,2,2,3.2,.3,'quarrel',[-.4,-.6,1.4],'E','Commissary general, and an old friend of Davis. The armies complain of their rations, and he complains of the armies.','',0,1],
+['cooper','Samuel Cooper','C','NJ',3,0,3.5,3.5,6.6,.2,'',[.2,.3,1.3],'E','The senior general of the Confederacy, born in New Jersey. He has spent his life at a desk in the War Department and knows how it works.','',0,1],
+['gilmer','Jeremy F. Gilmer','C','NC',2,3,4.5,4,7.8,.35,'',[.1,.3,.7],'W','An engineer officer of the old army who knows forts and rivers.','',0,1],
 ['mcdowell','Irvin McDowell','U','OH',2,0,4.5,4,5.5,.4,'outsider',[.4,-.2,.8],'E','A staff officer raised to command the troops at Washington through the Treasury secretary’s friendship. He has never led men in battle.'],
 ['mcclellan','George B. McClellan','U','PA',3,0,5,3.6,8.5,.15,'beloved boaster',[.8,.6,.8],'E','Thirty-four, a railroad president and a master at building armies. The press is calling him a young Napoleon.','mcclellan'],
 ['patterson','Robert Patterson','U','PA',3,0,3,3,4,.15,'patron',[.1,0,.3],'E','Sixty-nine, a veteran of two wars and a Philadelphia mill owner.'],
