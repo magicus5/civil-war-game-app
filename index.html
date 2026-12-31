@@ -16,7 +16,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #e8c25a;outline-offse
 button.on{background:var(--par);color:var(--wal);border-color:var(--par)}
 #zoom{position:absolute;right:10px;top:10px;display:grid;gap:8px}
 #zoom button{width:46px;height:46px;padding:0;font-size:24px;background:rgba(41,35,29,.9)}
-#title{position:absolute;left:10px;top:10px;background:rgba(41,35,29,.9);padding:6px 12px;border-radius:4px;max-width:calc(100% - 80px)}
+#title{position:absolute;left:10px;top:10px;background:rgba(41,35,29,.9);padding:6px 12px;border-radius:4px;max-width:calc(100% - 100px)}
 #title b{display:block;font-size:18px;line-height:1.2}#title span{font-size:14px;color:var(--dim)}
 #load{position:absolute;inset:auto 0 45% 0;text-align:center;color:#2b2419;font-size:18px}
 #flags{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:4px 4px 3px;border-bottom:1px solid #6a5a45}
@@ -48,7 +48,7 @@ dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;margin:8px
 .q{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;margin:8px 0}
 #bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px 6px calc(5px + env(safe-area-inset-bottom,0px));border-top:1px solid #6a5a45}#bar button{padding:4px 2px;min-height:48px;font-size:15px;line-height:1.15}#bar button[aria-pressed=true]{background:var(--par);color:var(--wal)}#b-run{border-color:#cdb163}
 button:disabled{opacity:.45;cursor:default}#bar u,.let summary>u{display:inline-block;margin-left:5px;padding:0 6px;border-radius:9px;background:var(--red);color:#fff;text-decoration:none;font-size:14px;line-height:1.35}
-#side{display:block;min-height:44px;margin:2px 0 -2px;padding:0;border:0;background:none;text-align:left;font-size:15px;text-decoration:underline;text-underline-offset:3px;color:#e6cf8d}
+#side{display:block}#zoom #menu{width:64px;font-size:16px}#zoom{justify-items:end}
 #zoom #snap{font-size:15px}#zoom #snap[aria-pressed=true]{background:var(--par);color:var(--wal)}#stage:has(#run:not([hidden])) #snap{display:none}#toast{position:absolute;left:10px;right:10px;bottom:10px;max-width:620px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--wal);border:1px solid #cdb163;border-radius:4px;padding:8px 8px 8px 14px}#toast[hidden]{display:none}#toast button{flex:none}#hint{position:absolute;left:10px;top:10px;max-width:calc(100% - 80px);background:var(--par);color:#231a12;padding:8px 14px;border-radius:4px;pointer-events:none}#hint[hidden],#stage:has(#hint:not([hidden])) #title{display:none}#title{pointer-events:none}#side{pointer-events:auto}#hint b{display:block;font-size:19px;line-height:1.2}#hint span{font-size:15px}#desk{position:absolute;inset:0;overflow-y:auto;background:var(--wal);padding:16px 16px 32px}#desk[hidden],#run[hidden]{display:none}#dbody{max-width:640px;margin:0 auto}#dclose,#runx{position:absolute;right:12px;top:12px;width:44px;padding:0;font-size:22px;z-index:2}
 #runwrap{position:absolute;left:0;right:0;bottom:0}#runwrap:has(#run[hidden]){display:none}#run{max-height:58vh;overflow-y:auto;background:var(--wal);border-top:3px solid var(--par);padding:14px 16px 18px}#run>*{max-width:640px;margin-left:auto;margin-right:auto}
 #desk h3,#run h3{font-size:20px;margin:22px 0 6px}#run h3{margin-top:12px}.dec{border-top:1px solid #6a5a45;margin-top:18px}
@@ -67,8 +67,8 @@ button:disabled{opacity:.45;cursor:default}#bar u,.let summary>u{display:inline-
 <div id="flags" role="toolbar" aria-label="Diplomacy"></div>
 <div id="stage"><canvas id="c" aria-label="Relief map of the eastern United States with sample armies"></canvas>
 <div id="load">Unrolling the map…</div>
-<div id="title"><b id="month">April 1862</b><span id="sub">Tap a flag or place. Hold for more.</span><button id="side">Reading the mail…</button><a id="about" href="credits.html">Version 31 Dec 2026, 42ab86</a></div><div id="hint" hidden></div>
-<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="snap" aria-pressed="true" aria-label="Snap to cities and armies">Snap</button></div><div id="toast" role="status" hidden></div>
+<div id="title"><b id="month">April 1862</b><span id="sub">Tap a flag or place. Hold for more.</span><span id="side">Reading the mail…</span><a id="about" href="credits.html">Version 31 Dec 2026, f028f8</a></div><div id="hint" hidden></div>
+<div id="zoom"><button id="menu">Menu</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="snap" aria-pressed="true" aria-label="Snap to cities and armies">Snap</button></div><div id="toast" role="status" hidden></div>
 <div id="sheet" hidden><button id="close" aria-label="Close panel">×</button>
 <section id="s-army" hidden><h2 id="aname"></h2><p id="atext"></p><dl id="adl"></dl><p class="dim">Positions and strengths are rough samples, not checked history. Railroads are drawn straight between towns for now, and most Northern lines are missing.</p></section>
 <section id="s-reg" hidden><h2 id="rname"></h2><p class="dim" id="rown"></p><p id="rtext"></p><div class="row" id="rgo"></div></section>
