@@ -1,0 +1,314 @@
+{
+ "note": "Trial data for the line-up of spring 1861. Leanings and ties are design judgments; homes are historical. Populations are the 1860 census, rounded. Distances to the front are rough and in miles.",
+ "left": [
+  "south-carolina",
+  "mississippi",
+  "florida",
+  "alabama",
+  "georgia",
+  "louisiana",
+  "texas"
+ ],
+ "loyal": [
+  "ohio",
+  "indiana",
+  "illinois",
+  "pennsylvania",
+  "iowa",
+  "kansas",
+  "new-jersey",
+  "new-york"
+ ],
+ "states": [
+  {
+   "id": "virginia",
+   "leaning": 0.55,
+   "moved": {
+    "troops called": 2.6
+   },
+   "borders": [
+    "north-carolina",
+    "tennessee",
+    "kentucky",
+    "maryland",
+    "ohio",
+    "pennsylvania"
+   ]
+  },
+  {
+   "id": "maryland",
+   "leaning": -3.6,
+   "moved": {
+    "troops called": 0.9
+   },
+   "borders": [
+    "virginia",
+    "delaware",
+    "pennsylvania"
+   ]
+  },
+  {
+   "id": "arkansas",
+   "leaning": 0.0,
+   "moved": {
+    "troops called": 2.6
+   },
+   "borders": [
+    "tennessee",
+    "missouri",
+    "mississippi",
+    "louisiana",
+    "texas"
+   ]
+  },
+  {
+   "id": "tennessee",
+   "leaning": 0.1,
+   "moved": {
+    "troops called": 2.6
+   },
+   "borders": [
+    "kentucky",
+    "virginia",
+    "north-carolina",
+    "georgia",
+    "alabama",
+    "mississippi",
+    "arkansas",
+    "missouri"
+   ]
+  },
+  {
+   "id": "north-carolina",
+   "leaning": 0.35,
+   "moved": {
+    "troops called": 2.6
+   },
+   "borders": [
+    "virginia",
+    "tennessee",
+    "south-carolina",
+    "georgia"
+   ]
+  },
+  {
+   "id": "missouri",
+   "leaning": -2.5,
+   "moved": {
+    "troops called": 0.6
+   },
+   "borders": [
+    "arkansas",
+    "tennessee",
+    "kentucky",
+    "illinois",
+    "iowa",
+    "kansas"
+   ]
+  },
+  {
+   "id": "kentucky",
+   "leaning": -2.45,
+   "moved": {
+    "troops called": 0.6
+   },
+   "borders": [
+    "virginia",
+    "tennessee",
+    "missouri",
+    "ohio",
+    "indiana",
+    "illinois"
+   ]
+  },
+  {
+   "id": "delaware",
+   "leaning": -5.2,
+   "moved": {
+    "troops called": 0.4
+   },
+   "borders": [
+    "maryland",
+    "pennsylvania",
+    "new-jersey"
+   ]
+  }
+ ],
+ "people": [
+  {
+   "name": "Robert E. Lee",
+   "home": "virginia",
+   "ties": {
+    "home": 3.0,
+    "union": 0.9
+   },
+   "was": "south"
+  },
+  {
+   "name": "Thomas J. Jackson",
+   "home": "virginia",
+   "ties": {
+    "home": 2.8,
+    "union": 0.3
+   },
+   "was": "south"
+  },
+  {
+   "name": "Joseph E. Johnston",
+   "home": "virginia",
+   "ties": {
+    "home": 2.8,
+    "union": 0.5
+   },
+   "was": "south"
+  },
+  {
+   "name": "J. E. B. Stuart",
+   "home": "virginia",
+   "ties": {
+    "home": 2.8,
+    "union": 0.2
+   },
+   "was": "south"
+  },
+  {
+   "name": "George H. Thomas",
+   "home": "virginia",
+   "family": "new-york",
+   "ties": {
+    "home": 1.0,
+    "family": 0.6,
+    "union": 2.8
+   },
+   "was": "union"
+  },
+  {
+   "name": "Winfield Scott",
+   "home": "virginia",
+   "ties": {
+    "home": 0.6,
+    "union": 3.6
+   },
+   "was": "union"
+  },
+  {
+   "name": "John C. Pemberton",
+   "home": "pennsylvania",
+   "family": "virginia",
+   "ties": {
+    "home": 0.9,
+    "family": 2.9,
+    "union": 0.1
+   },
+   "was": "south"
+  },
+  {
+   "name": "David G. Farragut",
+   "home": "tennessee",
+   "family": "virginia",
+   "ties": {
+    "home": 0.4,
+    "family": 0.6,
+    "union": 3.2
+   },
+   "was": "union"
+  },
+  {
+   "name": "James Longstreet",
+   "home": "alabama",
+   "ties": {
+    "home": 2.4,
+    "south": 0.3
+   },
+   "was": "south"
+  },
+  {
+   "name": "P. G. T. Beauregard",
+   "home": "louisiana",
+   "ties": {
+    "home": 2.4,
+    "south": 0.8
+   },
+   "was": "south"
+  },
+  {
+   "name": "Braxton Bragg",
+   "home": "louisiana",
+   "ties": {
+    "home": 2.2,
+    "south": 0.8
+   },
+   "was": "south"
+  },
+  {
+   "name": "Albert Sidney Johnston",
+   "home": "texas",
+   "ties": {
+    "home": 2.6,
+    "south": 0.2
+   },
+   "was": "south"
+  },
+  {
+   "name": "D. H. Hill",
+   "home": "north-carolina",
+   "ties": {
+    "home": 2.0,
+    "south": 1.1
+   },
+   "was": "south"
+  },
+  {
+   "name": "Ulysses S. Grant",
+   "home": "illinois",
+   "ties": {
+    "home": 1.5,
+    "union": 2.0
+   },
+   "was": "union"
+  }
+ ],
+ "places": [
+  {
+   "id": "montgomery",
+   "state": "alabama",
+   "people": 8800,
+   "rail": 2,
+   "front": 420,
+   "works": 0,
+   "seat": true
+  },
+  {
+   "id": "richmond",
+   "state": "virginia",
+   "people": 37900,
+   "rail": 5,
+   "front": 100,
+   "works": 1.4
+  },
+  {
+   "id": "atlanta",
+   "state": "georgia",
+   "people": 9600,
+   "rail": 4,
+   "front": 300,
+   "works": 0.3
+  },
+  {
+   "id": "new-orleans",
+   "state": "louisiana",
+   "people": 168700,
+   "rail": 2,
+   "front": 60,
+   "works": 0.9
+  },
+  {
+   "id": "nashville",
+   "state": "tennessee",
+   "people": 17000,
+   "rail": 3,
+   "front": 40,
+   "works": 0.4
+  }
+ ]
+}
