@@ -22,13 +22,17 @@ export function miles(a,b){const p=B.places[a].at,q=B.places[b].at,r=Math.PI/180
 const cold=m=>[.55,.55,.65,.85,1,1,1,1,1,1,.9,.65][m];
 export const month=w=>(w.t+5)%12; // 0 is January
 export const wet=w=>cold(month(w));
+// Days to load k thousand men with their guns, horses and wagons before a train or boat moves them. The line or the wharf takes only so many a day.
+// Measured on two real moves: 25,000 men by rail in about 12 days, and 121,500 by sea in about three weeks.
+const LOAD={rail:k=>1.5+k/3,river:k=>1.5+k/7,sea:k=>2.5+k/6.5};
+const loadOf=(l,m,k)=>m==='rail'?LOAD.rail(k):l.sea?LOAD.sea(k):LOAD.river(k);
 // Can this side use this way now, and by what means? Returns [means, days] choices.
 export function ways(w,s,from,to,l,k=20,last=false,pace=1){const out=[],me=w.at[from].own===s,you=w.at[to].own===s,neutral=w.at[to].own==='N';
-  if(l.road)out.push(['road',l.mi/(12*pace*(k>60?.85:k<15?1.12:1)*(l.hill?.62:1)*wet(w))+(l.x?.5:0)]);
-  if(l.rail&&me&&you&&!w.broke[l.i])out.push(['rail',1.5+l.mi/70*Math.max(1,k/30)]);
+  if(l.road)out.push(['road',l.mi/(9.5*pace*(k>60?.8:k>30?.92:k<15?1.12:1)*(l.hill?.65:1)*(you?1:.85)*wet(w))+(l.x?.5:0)]);
+  if(l.rail&&me&&you&&!w.broke[l.i])out.push(['rail',LOAD.rail(k)+l.mi/110]);
   if((l.river||l.sea)&&!neutral){const naval=w.nat[s].navy;const past=last||you||l.sea||(w.at[to].gar<.5&&!armiesAt(w,to,other(s)).length);
-    if(l.river&&(naval?past&&(me||you):me&&you))out.push(['water',2+l.mi/90]);
-    if(l.sea&&naval&&past&&(me||you)&&(you||w.at[to].own==='N'||k<=landing(w,s)))out.push(['water',2.5+l.mi/170]);}
+    if(l.river&&(naval?past&&(me||you):me&&you))out.push(['water',LOAD.river(k)+l.mi/90]);
+    if(l.sea&&naval&&past&&(me||you)&&(you||w.at[to].own==='N'||k<=landing(w,s)))out.push(['water',LOAD.sea(k)+l.mi/170]);}
   return out}
 // An army watches the roads around it. Marching on past one means going carefully, and wagons behind such a place are stopped.
 export const watched=(w,k,s,men=0)=>w.A.find(b=>b.s!==s&&b.k>=6&&b.k>men*.4&&b.worn<.7&&!(b.leg&&b.leg.x/b.leg.d>.5)&&!w.at[b.at].siege&&B.near[k].some(([n,l])=>n===b.at&&l.road&&l.mi<=42));
@@ -41,8 +45,8 @@ export function route(w,s,from,to,{k=20,pace=1,shy=true}={}){
     if(!afloat&&c!==from&&c!==to&&shy&&armiesAt(w,c,other(s)).length)continue; // no marching through an enemy army
     for(const[n0,l]of B.near[c0]){if(afloat&&!l.sea)continue;
       if(w.at[n0].own==='N'&&w.neutral&&n0!==to&&w.at[from].own!=='N')continue;
-      const put=(n,m,d)=>{if(done.has(n))return;const load=how[c]?.m===m&&m!=='road'?(m==='rail'?1.5:l.sea?2.5:2):0,v=best[c]+d-load;if(best[n]===undefined||v<best[n]){best[n]=v;how[n]={from:c,m,d:d-load,l};open.push(n)}};
-      if(l.sea&&w.nat[s].navy&&w.at[n0].own===other(s)){put(n0+'~','water',2.5+l.mi/170);if(!afloat&&w.at[c0].own!==s&&c0!==from)continue}
+      const put=(n,m,d)=>{if(done.has(n))return;const load=how[c]?.m===m&&m!=='road'?loadOf(l,m,k):0,v=best[c]+d-load;if(best[n]===undefined||v<best[n]){best[n]=v;how[n]={from:c,m,d:d-load,l};open.push(n)}};
+      if(l.sea&&w.nat[s].navy&&w.at[n0].own===other(s)){put(n0+'~','water',LOAD.sea(k)+l.mi/170);if(!afloat&&w.at[c0].own!==s&&c0!==from)continue}
       for(const[m,d]of ways(w,s,c0,n0,l,k,n0===to||to===undefined,pace)){if(afloat&&m!=='water')continue;put(n0,m,d+(c!==from&&m!=='water'&&!armiesAt(w,n0,other(s)).length&&w.at[n0].own!==s?slow(c0):0))}}}
   for(const n in best)if(n.endsWith('~')){const m=land(n);if(m!==from&&(best[m]===undefined||best[n]<best[m])&&(m===to||to===undefined)){best[m]=best[n];how[m]=how[n]}}
   if(to===undefined)return{best,how};

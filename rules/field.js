@@ -19,19 +19,27 @@ export function split(w,a,n,g,name){n=clamp(n,1,a.k-1);a.k-=n;const inStaff=a.st
 export const nameFor=(w,s,k,g)=>{const p=spot(k),l=w.data.customs[s],n='Army of '+(l[p.st]||'the '+p.l);return w.A.some(a=>a.n===n)?(g?last(w,g)+'’s command':'Force at '+p.l):n};
 // give an order. how: storm, careful, turn, or march
 export function order(w,a,to,how='careful',mate){if(a.at===to&&!mate){a.goal=null;a.leg=null;return null}const r=route(w,a.s,a.at,to,{k:a.k,pace:paceOf(w,a),shy:true})||null;if(!r)return null;
-  a.goal={to,how,mate};a.path=r.path;a.leg=null;const p=who(w,a.g),late=Math.max(0,(5.5-(p?.move||4))*.55*between('march',.3,1.3)*(1-.5*aid(w,a.s,'chief'))+(a.half?3.5:0)+(doubled(w,a.g)?1:0)-(p?.bold>.7?.6:0));a.meet=null;a.wait=late;const sore=Math.max(0,(a.sore||0)-w.t*28-w.day);a.wait+=sore;a.eta=r.days+a.wait;return r}
+  a.goal={to,how,mate,foe:armiesAt(w,to,other(a.s))[0]?.id};a.path=r.path;a.leg=null;const p=who(w,a.g),late=Math.max(0,(5.5-(p?.move||4))*.55*between('march',.3,1.3)*(1-.5*aid(w,a.s,'chief'))+(a.half?3.5:0)+(doubled(w,a.g)?1:0)+(w.t*28+w.day-(a.went??-99)<4?.5:1.5+a.k/30)-(p?.bold>.7?.6:0));a.meet=null;a.wait=late;const sore=Math.max(0,(a.sore||0)-w.t*28-w.day);a.wait+=sore;a.eta=r.days+a.wait;return r}
+// Follow an army that has slipped away, at once and by forced marches. Whether he can be overtaken is settled now, by legs, horsemen and how tired the pursuers are.
+export const catchOdds=(w,a,e)=>{const p=who(w,a.g),q=who(w,e.g);return clamp(.42+.055*((p?.move||4)-(q?.move||4))+.3*(w.nat[a.s].horse-w.nat[e.s].horse)-.003*(a.k-e.k)-.5*(a.worn-e.worn)-(miles(a.at,e.at)>70?.15:0),.08,.8)};
+export function pursue(w,a,e){let r,left;const x=catchOdds(w,a,e);
+  if(a.leg){r=a.leg.to===e.at?{path:[],days:0}:route(w,a.s,a.leg.to,e.at,{k:a.k,pace:paceOf(w,a)});if(!r)return null;left=a.leg.d-a.leg.x+r.days;a.goal={to:e.at,how:'storm'};a.path=r.path}
+  else{r=order(w,a,e.at,'storm');if(!r)return null;a.wait=Math.min(.5,a.wait);left=r.days+a.wait}
+  a.eta=left/1.25;a.runs=(a.runs||0)+1;a.goal.chase=e.id;a.goal.until=w.t*28+w.day+Math.ceil(a.eta)+8;a.chasing=e.id;a.half=0;e.held=0;
+  if(happens('chase',x)){e.held=w.t*28+w.day+Math.ceil(a.eta)+3;e.sore=e.held;if(!e.leg)halt(e)}return{...r,odds:x}}
 export const halt=a=>{a.goal=null;a.leg=null;a.path=null;a.wait=0};
 function reroute(w,a){const r=a.goal&&route(w,a.s,a.at,a.goal.mate?army(w,a.goal.mate)?.at||a.goal.to:a.goal.to,{k:a.k,pace:paceOf(w,a)});if(!r||!r.path.length){halt(a);return}a.path=r.path}
 export function day(w){for(const a of w.A.slice())if(a.meet)together(w,a);
   for(const a of w.A.slice().sort(()=>draw('march')-.5)){if(!w.A.includes(a))continue;
     if(!a.goal){if(a.stance==='strike')pounce(w,a);continue}
     if(a.wait>0){a.wait--;continue}
+    a.went=w.t*28+w.day;if(a.goal.chase){a.worn=clamp(a.worn+.008,0,1);const e=army(w,a.goal.chase);if(!e)halt(a);else if(!a.leg&&e.at!==a.goal.to&&!e.leg&&e.at!==a.at){a.goal.to=e.at;reroute(w,a);a.path??=[]}if(!a.goal)continue}
     const sg=w.at[a.at].siege;if(sg&&sg.s!==a.s&&!a.leg&&armiesAt(w,a.at,other(a.s)).length){w.q.push({L:[a.id],at:a.at,from:a.at,how:'storm',out:1});a.dug=0;halt(a);continue}
     if(!a.leg){if(a.goal.mate){const b=army(w,a.goal.mate);if(!b){halt(a);continue}if(b.at===a.at&&!b.leg){a.goal=null;merge(w,a,b);tell(w,a.s,'march',`${The(a.n)} has joined ${the(b.n)}, now ${num(b.k)} strong.`,b.at);continue}if(!b.leg&&a.goal.to!==b.at){a.goal.to=b.at;reroute(w,a);if(!a.goal)continue}}
       if(!a.path?.length){if(a.at===a.goal.to)a.goal.mate||halt(a);else reroute(w,a);if(!a.goal||!a.path?.length)continue}
       const p=a.path[0];if(p.m!=='road'&&!p.pass&&p.m==='rail'&&(w.broke[link(a.at,p.to).i]||w.at[p.to].own!==a.s)){reroute(w,a);if(!a.goal)continue}
       const q=a.path.shift();a.leg={to:q.to,from:q.from,m:q.m,d:Math.max(.2,q.d),x:0,pass:q.pass};a.dug=0;if(w.at[a.at].siege?.s===a.s&&armiesAt(w,a.at,a.s).length<1)w.at[a.at].siege=null}
-    a.leg.x+=1*between('march',.85,1.15);
+    a.leg.x+=(a.goal.chase?1.25:1)*between('march',.85,1.15);
     const meet=w.A.find(b=>b.s!==a.s&&b.leg&&a.leg.m==='road'&&b.leg.m==='road'&&b.leg.to===a.at&&a.leg.to===b.at&&b.leg.x/b.leg.d+a.leg.x/a.leg.d>=1);
     if(meet){w.q.push({L:[a.id],D:[meet.id],at:a.leg.x/a.leg.d>.5?a.leg.to:a.at,from:a.at,how:a.goal.how});continue}
     while(a.leg&&a.leg.x>=a.leg.d){const over=a.leg.x-a.leg.d;if(!enter(w,a,over))break}}
@@ -45,7 +53,7 @@ function enter(w,a,over){const k=a.leg.to,pass=a.leg.pass;a.from=a.at;
   const boats=a.leg.m==='water';a.at=k;a.leg=null;arrive(w,a,k,boats);
   if(!a.goal||w.at[k].siege?.s===a.s){if(a.goal?.to!==k&&w.at[k].siege)a.path=null;return false}
   if(a.path?.length&&!a.goal.mate){const n=a.path.shift();a.leg={to:n.to,from:k,m:n.m,d:Math.max(.2,n.d),x:over,pass:n.pass};return true}
-  if(k===a.goal.to&&!a.goal.mate)halt(a);return false}
+  if(k===a.goal.to&&!a.goal.mate){const e=a.goal.chase&&army(w,a.goal.chase);if(e&&w.t*28+w.day<a.goal.until&&miles(e.at,k)<110){a.goal.to=e.leg?e.leg.to:e.at;if(a.goal.to!==k){reroute(w,a);if(a.goal)return false}}halt(a)}return false}
 export function violate(w,s,k){if(!w.neutral)return;w.neutral=0;const o=other(s),st=spot(k).st;for(const n in board().places)if(w.at[n].own==='N')w.at[n].own=o;w.st[st].side=o;w.st[st].wear=Math.max(20,w.st[st].wear-10);w.st[st].mood=(w.st[st].mood||0)+8;
   mood(w,o,1.5,'A neutral state turned to our side');mood(w,s,-1.5,'Neutral ground was entered first by our army');tell(w,'*','state',`${w.data.sides[s].adj} troops have entered neutral ${w.data.states[st].name} at ${say(k)}. The state calls on the other side for help.`,k,1)}
 // the strength of a garrison behind its works. Forts count double against men in boats, less as the fleet grows.
@@ -89,7 +97,7 @@ export function contact(w,c,answer){let[L,D]=group(w,c);if(!L.length)return;cons
   // whoever comes up while a battle is still being fought gets there the next morning
   if(!c.stage&&!c.out&&a.leg&&L.concat(D).some(x=>x.fought===now||x.fought===now-1)&&!a.late){a.wait=1.5;a.late=1;return}a.late=0;
   if(!c.stage&&!c.out){if(fled(L)){for(const x of L)halt(x);return}
-    if(fled(D)&&escape(w,o,c.at)){let n=0;for(const d of D){const k=d.k*between('fight',.02,.07);d.k-=k;n+=k;retreat(w,d,c.at,a.at)}w.nat[o].lost.men+=n;tell(w,'*','move',`${last(w,D[0].g)} did not wait to be attacked again at ${say(c.at)}. About ${men(n)} stragglers were taken.`,c.at);if(!armiesAt(w,c.at,o).length&&a.leg){a.leg.x=a.leg.d;enter(w,a,0)}return}}
+    if(fled(D)&&!D.some(d=>d.held>=now)&&escape(w,o,c.at)){let n=0;for(const d of D){const k=d.k*between('fight',.02,.07);d.k-=k;n+=k;retreat(w,d,c.at,a.at)}w.nat[o].lost.men+=n;tell(w,'*','move',`${last(w,D[0].g)} did not wait to be attacked again at ${say(c.at)}. About ${men(n)} stragglers were taken.`,c.at);if(!armiesAt(w,c.at,o).length&&a.leg){a.leg.x=a.leg.d;enter(w,a,0)}offer(w,a,D,c.at,'slip');return}}
   if(!c.stage){c.stage=1;c.met=D.some(d=>d.leg);
     // friends at the same place, and friends near enough to hear the guns
     const fromHere=c.out?[]:w.A.filter(x=>x.s===s&&x!==a&&(x.leg?x.leg.to===c.at&&x.leg.x/x.leg.d>.6:x.at===c.at));const room=l=>l.reduce((n,x)=>n+x.k,0)<115;for(const x of fromHere)if(room(L))L.push(x);c.L=L.map(x=>x.id);c.D=D.map(x=>x.id);c.came=[];
@@ -103,13 +111,15 @@ export function contact(w,c,answer){let[L,D]=group(w,c);if(!L.length)return;cons
       const d=D.find(d=>d.stance==='strike');if(happens('nerve',(who(w,d.g)?.bold||.4)*.5)&&a.at!==c.at)order(w,d,a.at,'careful')&&(d.wait=0);return}
     // the one who is there may give the ground up
     const slipOdds=c.out||c.met?0:dodge(w,D,est,c.kind,c.how);if(happens('nerve',slipOdds)){const caught=J.x>1.5;if(!caught&&escape(w,o,c.at)){for(const d of D)retreat(w,d,c.at);const won=c.kind!=='ambush'||J.x>-1.4;note(w,c,L,D,'slip',c.how==='turn'?`${last(w,est.a.g)} marched around the position at ${say(c.at)}, and ${last(w,est.d.g)} gave it up without a battle.`:`${last(w,est.d.g)} slipped away from ${say(c.at)} before he could be brought to battle.`);
-        if(c.how==='turn')rate(w,est.a.g,'capital',.15,'Maneuvered the enemy out of '+say(c.at),'win');if(w.A.includes(a)&&a.leg){a.leg.x=a.leg.d;enter(w,a,0)}return}}
+        if(c.how==='turn')rate(w,est.a.g,'capital',.15,'Maneuvered the enemy out of '+say(c.at),'win');if(w.A.includes(a)&&a.leg){a.leg.x=a.leg.d;enter(w,a,0)}for(const d of D)d.sore=Math.max(d.sore||0,w.t*28+w.day+3);offer(w,a,D,c.at,'slip');return}}
     const me=w.me;c.ask=me&&(s===me||o===me)&&w.direct!=='none'&&(w.direct==='all'||est.kA+est.kD>=(w.t<4?25:38)||spot(c.at).v>=4);c.mine=s===me?'a':'d'}
   if(c.ask&&!answer){const E=sides(w,L,D,c.at,c.kind);w.stop={type:'battle',c,at:c.at,role:c.mine,kind:c.kind,why:c.why,came:c.came,kA:E.kA,kD:E.kD,a:E.a.id,d:E.d.id,plans:PLANS[c.mine][c.kind].map(p=>p.slice(0,3)),advice:pickPlan(w,c.mine==='a'?E.a:E.d,c.mine,c.kind)};return}
   const E=sides(w,L,D,c.at,c.kind),pA=c.mine==='a'&&answer||pickPlan(w,E.a,'a',c.kind),pD=c.mine==='d'&&answer||pickPlan(w,E.d,'d',c.kind);
   settle(w,c,L,D,fight(w,L,D,c.at,c.kind,pA,pD))}
+// The enemy is not where he was. The player decides whether to follow.
+export function offer(w,a,D,at,why){if(a.s!==w.me||w.day>=27||w.stop||!w.A.includes(a))return;const e=D.filter(d=>w.A.includes(d)&&miles(d.at,a.at)<120).sort((x,y)=>y.k-x.k)[0];if(!e||(a.runs||0)>3)return;w.stop={type:'chase',at,to:e.at,a:a.id,e:e.id,why}}
 function note(w,c,L,D,kind,text){tell(w,'*','move',text,c.at,L.concat(D).reduce((n,x)=>n+x.k,0)>30);w.shift=1}
-function dodge(w,D,est,kind,how){const d=est.d,p=who(w,d.g),st=d.stance,edge=est.x;let v=st==='avoid'?.78:st==='strike'?.03:.08;v+=clamp(edge*.45,-.3,.4)*(1.25-(p?.bold||.5));if(kind==='caught')v-=.3;if(kind==='side')v+=.07;if(how==='turn')v+=.17;if(d.at===w.nat[d.s].seat)v*=.35;if(spot(d.at).v>=4)v*=.6;if(w.at[d.at].siege)v=0;if(D.some(x=>x.stand))v*=.25;return clamp(v,0,.92)}
+function dodge(w,D,est,kind,how){const d=est.d,p=who(w,d.g),st=d.stance,edge=est.x;if(D.some(d=>d.held>=w.t*28+w.day))return 0;let v=st==='avoid'?.78:st==='strike'?.03:.08;v+=clamp(edge*.45,-.3,.4)*(1.25-(p?.bold||.5));if(kind==='caught')v-=.3;if(kind==='side')v+=.07;if(how==='turn')v+=.17;if(d.at===w.nat[d.s].seat)v*=.35;if(spot(d.at).v>=4)v*=.6;if(w.at[d.at].siege)v=0;if(D.some(x=>x.stand))v*=.25;return clamp(v,0,.92)}
 export function escape(w,s,k,not){const L=lines(w,s);const o=[];for(const[n,l]of roads(k)){if(!l.road&&!l.rail||n===not||armiesAt(w,n,other(s)).length||w.at[n].siege)continue;const own=w.at[n].own===s;if(!own&&w.at[n].gar>1)continue;if(w.at[n].own==='N')continue;o.push([n,(L.cost[n]??900)+(own?0:400)+l.mi*.6])}return o.sort((x,y)=>x[1]-y[1])[0]?.[0]}
 export function retreat(w,d,at,not){halt(d);const n=escape(w,d.s,d.at===at?at:d.at,not);if(!n)return false;d.from=d.at;d.at=n;d.dug=0;if(w.at[n].own==='N')violate(w,d.s,n);if(w.at[n].own!==d.s)capture(w,n,d);return true}
 function settle(w,c,L,D,b){const s=L[0].s,o=other(s),p=spot(c.at),W=L.concat(D);b.t=w.t;b.wk=Math.floor(w.day/7)+1;b.k0={a:b.kA,d:b.kD};b.came=c.came;b.ground=c.why;b.fell=[];b.took=[];b.taken=0;b.names=[b.a.g,b.d.g];b.armies=[b.a.n,b.d.n];

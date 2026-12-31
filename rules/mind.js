@@ -26,7 +26,7 @@ export function think(w,s){const N=w.nat[s],o=other(s);
   const L=lines(w,s);plan(w,s,w.A.filter(a=>a.s===s),L);
   // cavalry
   const riders=w.A.filter(a=>a.s===s&&a.k>12&&!(a.raid>0));for(const a of riders)if(happens('raid',s==='C'?.2:.05+w.t*.004)){const near=board().links.filter(l=>l.rail&&!w.broke[l.i]&&(w.at[l.a].own===o||w.at[l.b].own===o)&&Math.min(miles(a.at,l.a),miles(a.at,l.b))<130);if(near.length){raid(w,a,near[Math.floor(draw('raid')*near.length)]);break}}}
-function plan(w,s,L0,L){const N=w.nat[s],o=other(s),pushy=(s==='U'?.12+clamp((w.t-7)*.022,0,.42):-.02)+clamp((60-N.will)*.004,-.05,.12)*(s==='U'?1:-1)-(wet(w)<.7?.22:0)-(w.t<3&&w.data.sides[s].hurry?-.08:w.t<8?.12:0)+clamp((w.t-Math.max(w.nat[o].moved??0,w.nat[s].moved??0)-1)*.07,0,.45),claimed={};
+function plan(w,s,L0,L){const N=w.nat[s],o=other(s),pushy=(s==='U'?.12+clamp((w.t-7)*.022,0,.42):-.02)+clamp((60-N.will)*.004,-.05,.12)*(s==='U'?1:-1)-(wet(w)<.7?.22:0)-(w.t<3&&w.data.sides[s].hurry?-.24:w.t<8?.12:0)+clamp((w.t-Math.max(w.nat[o].moved??0,w.nat[s].moved??0)-1)*.07,0,.45),claimed={};
   const seat=N.seat,enemySeat=w.nat[o].seat;
   // who must stay to cover the capital
   const guard=new Set;if(seat){const home=sum(w.A.filter(a=>a.s===s&&a.zone===w.region(seat)),strong),d=Math.max(menace(w,seat,s)*.85-w.at[seat].gar*.4,home*.45);let have=0;for(const a of near(w,seat,s,95).sort((x,y)=>miles(x.at,seat)-miles(y.at,seat))){if(have>=d)break;have+=strong(a);guard.add(a)}if(have<d*.8){const a=L0.filter(a=>!guard.has(a)&&a.zone===w.region(seat)&&!w.at[a.at].siege).sort((x,y)=>miles(x.at,seat)-miles(y.at,seat))[0];if(a&&miles(a.at,seat)<420&&armiesAt(w,seat,o).length===0){order(w,a,seat,'march');a.busy=w.t;guard.add(a);claimed[seat]=1}}}
@@ -39,22 +39,22 @@ function plan(w,s,L0,L){const N=w.nat[s],o=other(s),pushy=(s==='U'?.12+clamp((w.
     if((a.sup>=2||a.worn>.5)&&(threat>strong(a)*.9||a.sup>=2)){const safe=Object.entries(reach(w,a,paceOf(w,a))).filter(([k,d])=>w.at[k].own===s&&d<14&&w.region(k)===a.zone&&(L.cost[k]??999)<240&&!armiesAt(w,k,o).length).sort((x,y)=>danger(w,x[0],s,50)-danger(w,y[0],s,50)+x[1]-y[1])[0];if(safe&&safe[0]!==a.at&&!guard.has(a)){order(w,a,safe[0],'march');continue}}
     if(a.worn>.38){if(!guard.has(a)||!a.goal)halt(a);continue}
     const alone=!w.A.some(x=>x!==a&&x.s===s&&x.at===a.at&&!x.goal),exposed=alone&&threat>1?Math.min(1,threat/(w.at[a.at].gar*(1+works(w,a.at))+3)/2)*worth(w,s,a.at)*.55:0;
-    const R=reach(w,a,paceOf(w,a));let best=null,bv=1.35;
-    for(const k in R){const d=R[k];if(d>30||k===a.at)continue;const own=w.at[k].own;if(own==='N'){if(happens('plan',s==='C'?.04:.004)&&w.t>=2){}else continue}
-      const D=armiesAt(w,k,o);if(own===s&&!D.length){ // a great city with the enemy near and nobody to hold it
-        if(spot(k).v<4||claimed[k]||guard.has(a)||w.region(k)!==a.zone||d>24)continue;const t=danger(w,k,s,170),have=sum(near(w,k,s,60),strong)+w.at[k].gar;if(t<2||have>t*.9||danger(w,a.at,s,110)>t)continue;const v=(4+spot(k).v)*Math.min(1,t/9)-d*.12;if(v>bv){bv=v;best=[k,{r:1},D]}continue}
+    const R=reach(w,a,paceOf(w,a));let best=null,bv=1.35+(w.t*28+w.day-(a.went??-99)<12?.5:0);
+    for(const k in R){const d=R[k];if(d>40||k===a.at)continue;const own=w.at[k].own;if(own==='N'){if(happens('plan',s==='C'?.04:.004)&&w.t>=2){}else continue}
+      const D=armiesAt(w,k,o);if(k===a.from&&!D.length&&k!==seat&&w.t*28+w.day-(a.went??-99)<24)continue;if(own===s&&!D.length){ // a great city with the enemy near and nobody to hold it
+        if(spot(k).v<4||claimed[k]||guard.has(a)||w.region(k)!==a.zone||d>24)continue;const t=danger(w,k,s,120),have=sum(near(w,k,s,60),strong)+w.at[k].gar;if(t<6||have>t*.9||danger(w,a.at,s,110)>t)continue;const v=(4+spot(k).v)*Math.min(1,t/9)-d*.12;if(v>bv){bv=v;best=[k,{r:1},D]}continue}
       // the force that could be there with him: those already sent, and neighbors who could come
       const pal=Math.min(Math.max(20,115-a.k),sum(L0.filter(x=>x!==a&&x.goal?.to===k),x=>x.k)+sum(L0.filter(x=>x!==a&&!x.goal&&!guard.has(x)&&x.worn<.3&&miles(x.at,k)<75),x=>x.k*(x.at===a.at||k===seat?.8:.5)))*(strong(a)/a.k);const q=odds(w,a,k,pal);
       if(guard.has(a)&&(miles(k,seat)>95||!D.length&&miles(k,seat)>32))continue;
       const c0=L.cost[a.at]===undefined?500:(L.cost[k]??(Math.min(...roads(k).map(([n,l])=>(L.cost[n]??900)+(l.rail?l.mi*1.5:l.mi*4.5)))));const c=a.zone==='T'&&a.k<=country(w,k,s)?Math.min(c0,330):c0;
-      const home=w.region(k)===a.zone;if(!home&&d>9)continue;let v=worth(w,s,k)*(home?1:.5)+(D.length?2.2+sum(D,x=>x.worn>.35?2.5:0):0)-d*.3-Math.max(0,c-260)*.028-exposed-(claimed[k]?(D.length?1:6)*claimed[k]:0)-(claimed[k]&&D.length&&k!==seat?Math.max(0,sum(L0.filter(x=>x!==a&&(x.goal?.to===k||x.at===k)),x=>x.k)-90)*.05:0);
+      const home=w.region(k)===a.zone;if(!home&&d>14)continue;let v=worth(w,s,k)*(home?1:.5)+(D.length?2.2+sum(D,x=>x.worn>.35?2.5:0):0)-d*.17-Math.max(0,c-260)*.028-exposed-(claimed[k]?(D.length?1:6)*claimed[k]:0)-(claimed[k]&&D.length&&k!==seat?Math.max(0,sum(L0.filter(x=>x!==a&&(x.goal?.to===k||x.at===k)),x=>x.k)-90)*.05:0);
       const need=(D.length?.2:.35+(w.at[k].gar>3?.25:0))-pushy-(bold-.5)*.45+Math.max(0,.52-a.q)*1.5;v*=clamp((q.r-need)*2.4+.45,0,1.35);if(D.length&&q.r<need-.1)v=0;
       if(boatsOnly(k,a,w)&&a.k>45)v*=.3;if(k!==seat&&w.at[k].own===o&&spot(k).own!==s){const mine=strong(a)+pal+sum(near(w,k,s,70),x=>x===a?0:strong(x)*.6),his=sum(near(w,k,o,130),x=>D.includes(x)?0:strong(x)*(miles(x.at,k)<70?1:.6));if(his>mine*1.3)v*=.25}v*=between('plan',.72,1.28);if(v>bv){bv=v;best=[k,q,D]}}
     if(best){const[k,q,D]=best,l=link(a.at,k);const how=D.length?(q.r>.75?'storm':q.r<.32&&(p?.move||4)>5.4?'turn':'careful'):'march';const r=order(w,a,k,how);if(r){claimed[k]=(claimed[k]||0)+1;continue}}
     // nothing worth doing here: go where it is needed, or join a larger force
     if(!guard.has(a)&&!a.goal){const front=L0.filter(b=>b!==a&&b.zone===a.zone&&b.k>a.k*.8&&danger(w,b.at,s,75)>strong(b)*.75).sort((x,y)=>miles(a.at,x.at)-miles(a.at,y.at))[0];
-      if(threat<strong(a)*.25&&front&&(R[front.at]??99)<16&&happens('plan',.45)&&!coverOnly(w,a,s)){order(w,a,front.at,'march',a.k<front.k*.4?front.id:undefined)}
-      else if(threat<1&&spot(a.at).v<3&&happens('plan',.4)){const k=Object.keys(R).filter(k=>w.at[k].own===s&&R[k]<10&&w.region(k)===a.zone&&!armiesAt(w,k,s).length&&danger(w,k,s,130)>danger(w,a.at,s,130)).sort((x,y)=>danger(w,y,s,90)+spot(y).v*3-danger(w,x,s,90)-spot(x).v*3)[0];if(k)order(w,a,k,'march')}}}}
+      if(threat<strong(a)*.25&&front&&(R[front.at]??99)<16&&miles(a.at,front.at)<190&&happens('plan',.25)&&!coverOnly(w,a,s)){order(w,a,front.at,'march',a.k<front.k*.4?front.id:undefined)}
+      else if(threat<1&&spot(a.at).v<3&&happens('plan',.2)){const k=Object.keys(R).filter(k=>w.at[k].own===s&&R[k]<10&&w.region(k)===a.zone&&!armiesAt(w,k,s).length&&danger(w,k,s,130)>danger(w,a.at,s,130)).sort((x,y)=>danger(w,y,s,90)+spot(y).v*3-danger(w,x,s,90)-spot(x).v*3)[0];if(k)order(w,a,k,'march')}}}}
 const boatsOnly=(k,a,w)=>roads(k).every(([n,l])=>!l.road||w.at[n].own!==a.s);
 const coverOnly=(w,a,s)=>spot(a.at).v>=3&&spot(a.at).own===s&&!!w.data.ports[a.at]&&w.nat[other(s)].navy&&a.k<14;
 // after a battle anywhere, the men within reach of it think again

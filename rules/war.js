@@ -1,7 +1,7 @@
 // The war as a whole: how it begins, the clock, and how it ends. See docs/rules-contract.md.
 import{draw,happens,clamp,between,swing,curve,total}from'./chance.js';
 import{board,setBoard,spot,say,other,armiesAt,month,guardOf,miles}from'./board.js';
-import{day,week,contact,raise,tell,army}from'./field.js';
+import{day,week,contact,raise,tell,army,pursue,halt}from'./field.js';
 import{monthPeople,rate,talent,fame,succeed,free}from'./people.js';
 import{monthHome,mood,tally,ledger,vote,rival,field,under,favor}from'./home.js';
 import{monthAbroad,sway,near,offer,position,outlook,weigh}from'./abroad.js';
@@ -26,18 +26,25 @@ export function link(w){Object.defineProperty(w,'region',{enumerable:false,confi
 export const pack=w=>JSON.stringify(w,(k,v)=>k==='data'?undefined:typeof v==='number'?Math.round(v*1000)/1000:v);
 export const unpack=(s,data)=>{const w=JSON.parse(s);w.data=data;for(const s of['U','C'])w.nat[s].desk??={};return link(w)};
 // ---- the clock. Returns when a day has passed, or something needs an answer (w.stop), or the month is over (w.phase is 'plan').
-export function start(w){w.phase='run';w.day=0;w.q=[];w.news=[];w.shift=0;w.from=Object.fromEntries(['U','C'].map(s=>[s,{will:w.nat[s].will,price:w.nat[s].price,men:under(w,s)}]))}
+export function start(w){w.phase='run';w.day=0;w.q=[];w.news=[];w.shift=0;for(const a of w.A)a.runs=0;w.from=Object.fromEntries(['U','C'].map(s=>[s,{will:w.nat[s].will,price:w.nat[s].price,men:under(w,s)}]))}
 export function tick(w){if(w.stop||w.over||w.phase!=='run')return;
   if(w.q.length){const c=w.q.shift();contact(w,c);return}
   if(w.shift){w.shift=0;const b=w.last;for(const s of['U','C'])if(s!==w.me&&w.day<26)replan(w,s,b)}
   if(w.day>=28){close(w);return}
   day(w);w.day++;if(w.day%7===0)w.late=1;
   if(w.late&&!w.q.length){w.late=0;week(w);if(w.day<28&&(!w.me||w.day%14===0))for(const s of['U','C'])if(s!==w.me)replan(w,s,null)}
-  if(w.me&&!w.stop&&!w.q.length)alarm(w)}
+  if(w.me&&!w.stop&&!w.q.length){gone(w);if(!w.stop)alarm(w);if(!w.stop)taken(w)}}
+// an army sent against an enemy who has since moved: go on, follow, or stop?
+function gone(w){if(w.day>26)return;for(const a of w.A){const g=a.goal;if(a.s===w.me&&a.chasing&&!g){const e=army(w,a.chasing);a.chasing=null;if(e&&!w.at[a.at].siege&&(a.runs||0)<4&&(e.at!==a.at||e.leg)&&e.k>1&&miles(e.at,a.at)<120&&!(a.beat>=w.t*28+w.day-3)){w.stop={type:'chase',at:a.at,to:e.at,a:a.id,e:e.id,why:'gone'};return}}if(a.s!==w.me||!g?.foe||g.chase||g.asked)continue;const e=army(w,g.foe);if(e&&e.at===g.to&&!e.leg||armiesAt(w,g.to,other(a.s)).length)continue;g.asked=1;if(!e||miles(e.at,g.to)>120)continue;w.stop={type:'chase',at:g.to,to:e.at,a:a.id,e:e.id,why:'gone'};return}}
+// a town that matters has fallen, and the men who took it stand idle
+function taken(w){if(w.day>23)return;for(const n of w.news)if(!n.seen&&n.kind==='city'&&n.at){n.seen=1;if(w.A.some(a=>a.s===w.me&&miles(a.at,n.at)<120)){w.stop={type:'after',at:n.at,news:n.text};return}}}
 // the player is woken when an enemy army comes close to a city that matters and new orders could still help
-function alarm(w){if(w.day>25)return;for(const k in board().places){const p=spot(k);if(w.at[k].own!==w.me||p.v<4&&w.nat[w.me].seat!==k&&!w.data.ports[k]||w.warned?.[k]===w.t)continue;const f=w.A.find(a=>a.s!==w.me&&(a.leg?a.leg.to===k||a.goal?.to===k&&miles(a.at,k)<70:0)&&!a.leg.pass&&a.k>(p.v<4?2:6)&&(p.v>=4||w.nat[w.me].seat===k||a.leg?.m==='water'));if(f){const sea=f.leg?.m==='water';(w.warned??={})[k]=w.t;const have=w.A.filter(a=>a.s===w.me&&a.at===k);if(have.reduce((n,a)=>n+a.k,0)>f.k*1.2)continue;w.stop={type:'alarm',at:k,k:Math.round(f.k*between('scouts',.8,1.3)),from:f.at,sea};return}}}
+function alarm(w){if(w.day>25)return;for(const k in board().places){const p=spot(k);if(w.at[k].own!==w.me||p.v<4&&w.nat[w.me].seat!==k&&!w.data.ports[k]||w.warned?.[k]===w.t)continue;const f=w.A.find(a=>a.s!==w.me&&(a.leg?a.leg.to===k||a.goal?.to===k&&miles(a.at,k)<70:0)&&!a.leg.pass&&a.k>(p.v<4?2:6)&&(p.v>=4||w.nat[w.me].seat===k||a.leg?.m==='water'));if(f){const sea=f.leg?.m==='water';(w.warned??={})[k]=w.t;const have=w.A.filter(a=>a.s===w.me&&a.at===k);if(have.reduce((n,a)=>n+a.k,0)>f.k*1.2)continue;w.stop={type:'alarm',at:k,k:Math.round(f.k*between('scouts',.8,1.3)),from:f.at,sea};return}}
+  // or close to one of his own armies that is too weak to stand
+  for(const a of w.A){if(w.stop||a.s!==w.me||a.leg||a.told===w.t||w.at[a.at].siege)continue;const f=w.A.filter(x=>x.s!==w.me&&(x.leg?.to===a.at&&!x.leg.pass)),k=f.reduce((n,x)=>n+x.k,0),here=armiesAt(w,a.at,w.me).reduce((n,x)=>n+x.k,0);if(!f.length||k<here*.9||k<5)continue;a.told=w.t;w.stop={type:'alarm',at:a.at,k:Math.round(k*between('scouts',.8,1.3)),from:f[0].at,army:a.id,sea:f[0].leg.m==='water'}}}
 export function answer(w,v){const s=w.stop;w.stop=null;if(!s)return;
   if(s.type==='alarm')w.stop={type:'after',at:s.at,alarm:1};
+  else if(s.type==='chase'){const a=army(w,s.a),e=army(w,s.e);if(v==='press'&&a&&e){pursue(w,a,e)}else if(v==='halt'&&a){if(!a.leg)halt(a);else{a.goal={to:a.leg.to,how:'careful'};a.path=[]}}else if(v==='other')w.stop={type:'after',at:s.at}}
   else if(s.type==='battle'){contact(w,s.c,v)}
   else if(s.type==='report'){if(w.day<26&&w.A.some(a=>a.s===w.me))w.stop={type:'after',at:s.b.at,b:s.b}}
   else if(s.type==='event'){if(w.data.answers[s.id])w.data.answers[s.id](w,tools(w),v);w.asks=(w.asks||[]).slice(1);if(w.asks.length)w.stop={type:'event',...w.asks[0]}}}
@@ -80,6 +87,9 @@ export function verdict(w){const o=w.over,me=w.me;let win=null,apart=false,terms
   if(o.how==='defeat'){win=other(o.loser);apart=win==='C'}else if(o.how==='treaty'){apart=!!terms.apart;win=apart?'C':'U'}else if(o.how==='talks'){apart=true;win='C'}else{apart=true;win='C'}
   return{win,apart,mine:me===win,months:o.t+1}}
 
+// two
+// three
+// four
 // two
 // three
 // four

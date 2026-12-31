@@ -36,7 +36,7 @@ export function counsel(w,a,to,how){const f=facts(w,a,to,how);if(!f)return null;
 export function insist(w,a){const p=who(w,a.g);a.warned=1;const r=draw('temper');if(r<.05+(p.rep.capital<-.5?.05:0)+((p.tr||[]).includes('quarrel')?.04:0))return'resigns';if(r<.5){a.half=1;return'half'}return'obeys'}
 // an idea of his own, if he has a good one
 export function idea(w,a){const p=who(w,a.g);if(!p||a.goal||a.worn>.35||a.sup>1||w.at[a.at].siege)return null;let b=null,bv=2.2;const R=route(w,a.s,a.at,undefined,{k:a.k,pace:paceOf(w,a)}).best;
-  for(const k in R){if(k.endsWith('~')||R[k]>12||miles(a.at,k)>130||w.region(k)!==a.zone||w.at[k].own!==other(a.s)&&!armiesAt(w,k,other(a.s)).length||w.at[k].own==='N')continue;const q=odds(w,a,k),need=.32-(p.bold-.5)*.6;if(q.r<need)continue;const f=facts(w,a,k);if(!f||f.F.some(x=>x[0]==='bare'&&x[1]>.5&&f.q.r<1||x[0]==='past'||x[0]==='hungry'&&x[1]>.8))continue;const v=worth(w,a.s,k)-R[k]*.25+(q.D.length?1.5:0);if(v>bv){bv=v;b={to:k,q,days:R[k]}}}
+  for(const k in R){if(k.endsWith('~')||R[k]>17||miles(a.at,k)>130||w.region(k)!==a.zone||w.at[k].own!==other(a.s)&&!armiesAt(w,k,other(a.s)).length||w.at[k].own==='N')continue;const q=odds(w,a,k),need=.32-(p.bold-.5)*.6;if(q.r<need)continue;const f=facts(w,a,k);if(!f||f.F.some(x=>x[0]==='bare'&&x[1]>.5&&f.q.r<1||x[0]==='past'||x[0]==='hungry'&&x[1]>.8))continue;const v=worth(w,a.s,k)-R[k]*.16+(q.D.length?1.5:0);if(v>bv){bv=v;b={to:k,q,days:R[k]}}}
   return b}
 
 // How an army would eat at k, in words, with what it costs. bad: the player should be told before it happens.

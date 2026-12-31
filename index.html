@@ -57,17 +57,17 @@ button:disabled{opacity:.45;cursor:default}#bar u,.let summary>u{display:inline-
 .news{background:#e9dcb8;color:#231a12;padding:0 12px;margin-top:10px;border:0}.news summary,.news summary small{color:#231a12}
 #dbody>h2,#run>h2,#dbody>h2+p,#run>h2+p{padding-right:52px}#stage:has(#run:not([hidden])) #sub,#stage:has(#run:not([hidden])) #side{display:none}.rep{padding-left:12px;border-left:3px solid #8a7a5c}.rep.good{border-color:#8fae6b}.rep.bad{border-color:#c8584c}.press{background:#e9dcb8;color:#231a12;padding:12px 14px;font-size:19px;font-style:italic}
 .tr.ten i{grid-template-columns:repeat(10,1fr)}.who{display:inline;min-height:0;padding:7px 0;border:0;background:none;font-weight:700;font-size:17px;text-align:left;color:#e6cf8d;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-#field{position:absolute;inset:0;overflow-y:auto;touch-action:pan-y;--ink:#f1e6c8;--soft:#c9b993;--bg:#29231d;--edge:#cdb163;background:var(--bg);color:var(--ink)}#field[hidden]{display:none}
+#field{position:absolute;inset:0;overflow-y:auto;touch-action:pan-y;--ink:#f1e6c8;--soft:#c9b993;--bg:#29231d;--edge:#cdb163;background:var(--bg);color:var(--ink)}#field[hidden],#bar[hidden]{display:none}
 #field canvas{position:static;display:block;width:100%;height:min(44vh,360px);touch-action:pan-y;border-bottom:4px solid var(--edge)}#field .in{max-width:640px;margin:0 auto;padding:18px 18px 28px}
 #field h2{font-size:33px;line-height:1.08;margin:0 0 8px;text-wrap:balance}#field h3{font-size:20px;margin:22px 0 6px}#field .quote{font-style:italic;font-size:20px;line-height:1.35;color:var(--soft)}
-#field.t3{--bg:#f3e6c0;--ink:#2a1c0e;--soft:#7a4a16;--edge:#c8962e}#field.t3 h2{font-size:40px}#field.t2{--bg:#33291c}#field.t1{--bg:#33383a;--ink:#e9e6da;--soft:#bcc0b8;--edge:#7f8784}#field.t0{--bg:#140d0b;--ink:#e6d5c3;--soft:#c98d78;--edge:#7d2418}#field.small{padding-top:12px}
+#field.t3{--bg:#f3e6c0;--ink:#2a1c0e;--soft:#7a4a16;--edge:#c8962e}#field.t3 h2{font-size:40px}#field.t2{--bg:#33291c}#field.t1{--bg:#33383a;--ink:#e9e6da;--soft:#bcc0b8;--edge:#7f8784}#field.t0{--bg:#140d0b;--ink:#e6d5c3;--soft:#c98d78;--edge:#7d2418}#field.small{padding-top:12px}#field .next{position:sticky;bottom:0;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--edge)}#field .next .opts{max-width:640px;margin:0 auto}
 .lossrow{display:grid;grid-template-columns:62px auto 1fr;gap:0 10px;align-items:baseline;margin:8px 0}.lossrow b{font-size:22px}.lossrow small{font-size:15px;color:var(--soft)}.lossrow i{grid-column:1/-1;height:10px;border-radius:2px;margin-top:3px;background:#77766c}.lossrow i.U{background:#4a72ae}.lossrow i.C{background:#99968a}
 .why{margin:7px 0;padding-left:24px;position:relative}.why::before{position:absolute;left:2px;font-weight:700;content:'+';color:#8fae6b}.why.down::before{content:'−';color:#d8705f}#field.t3 .why::before{color:#4d6a24}#field.t3 .why.down::before{color:#9c2f22}#field .who{color:inherit;padding:3px 0}#field .opts button{min-height:52px;text-align:center}#field.t3 .opts button{background:#2a1c0e;color:#f3e6c0}
 #hint .food{display:block}#hint .warn{display:block;color:#a02c22;font-weight:700}#about{display:block;padding:7px 0 3px;font-size:14px;color:var(--dim)}#stage:has(#run:not([hidden])) #about{display:none}#newver{position:fixed;left:10px;right:10px;top:76px;z-index:50;max-width:620px;margin:auto;display:flex;gap:8px;align-items:center;background:var(--wal);border:1px solid #cdb163;border-radius:4px;padding:8px 8px 8px 14px}#newver span{flex:1}</style></head><body>
 <div id="flags" role="toolbar" aria-label="Diplomacy"></div>
 <div id="stage"><canvas id="c" aria-label="Relief map of the eastern United States with sample armies"></canvas>
 <div id="load">Unrolling the map…</div>
-<div id="title"><b id="month">April 1862</b><span id="sub">Tap a flag or place. Hold for more.</span><span id="side">Reading the mail…</span><a id="about" href="credits.html">Version 31 Dec 2026, f028f8</a></div><div id="hint" hidden></div>
+<div id="title"><b id="month">April 1862</b><span id="sub">Tap a flag or place. Hold for more.</span><span id="side">Reading the mail…</span><a id="about" href="credits.html">Version 31 Dec 2026, 9bc8a5</a></div><div id="hint" hidden></div>
 <div id="zoom"><button id="menu">Menu</button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="snap" aria-pressed="true" aria-label="Snap to cities and armies">Snap</button></div><div id="toast" role="status" hidden></div>
 <div id="sheet" hidden><button id="close" aria-label="Close panel">×</button>
 <section id="s-army" hidden><h2 id="aname"></h2><p id="atext"></p><dl id="adl"></dl><p class="dim">Positions and strengths are rough samples, not checked history. Railroads are drawn straight between towns for now, and most Northern lines are missing.</p></section>
@@ -168,11 +168,11 @@ function draw(){
  for(let q=0;q<8;q++)for(const a of A)for(const b of A){if(a==b)continue;const dx=b.xy[0]-a.xy[0],dy=b.xy[1]-a.xy[1],ox=56-Math.abs(dx),oy=62-Math.abs(dy);if(ox>0&&oy>0){if(ox<oy){const m=ox/2*(dx<0?-1:1);a.xy[0]-=m;b.xy[0]+=m}else{const m=oy/2*(dy<0?-1:1);a.xy[1]-=m;b.xy[1]+=m}}}
  for(const a of A)B.push([a.xy[0]-28,a.xy[1]-38,56,62]);
  cx.textAlign='left';const mz=s<.17?0:s<.33?1:s<.75?2:s<1.5?3:4;
- for(let z=1;z<=mz;z++)for(const n in T){const t=T[n];if(t.z!=z)continue;const[x,y]=scr(t.p);if(x<-90||y<-20||x>vw+10||y>vh+20)continue;
+ for(let z=1;z<=mz;z++)for(const n in T){const t=T[n];if(t.z>mz)t.box=0;if(t.z!=z)continue;t.box=0;const[x,y]=scr(t.p);if(x<-90||y<-20||x>vw+10||y>vh+20)continue;
   const f=z==1?16:z==2?15:14;cx.font=(z<3?'700 ':'')+f+'px '+F;const w=t.w??=cx.measureText(t.l).width;
-  let ok=0,tx,ty;for(const[dx,dy]of[[7,0],[-w-7,0],[-w/2,-14],[-w/2,14]]){tx=x+dx;ty=y+dy;if(tx>1&&!hit(tx-2,ty-f/2,w+4,f)){ok=1;break}}
+  let ok=0,tx,ty;for(const[dx,dy]of[[7,0],[-w-7,0],[-w/2,-14],[-w/2,14],[31,0],[-w-31,0],[-w/2,34],[-w/2,-48]]){tx=x+dx;ty=y+dy;if(tx>1&&!hit(tx-2,ty-f/2,w+4,f)){ok=1;break}}
   cx.fillStyle='#2b2018';cx.beginPath();cx.arc(x,y,z==1?4:z==2?3.2:2.5,0,7);cx.fill();cx.strokeStyle='#f6ecd0';cx.lineWidth=1;cx.stroke();
-  if(ok){cx.strokeStyle='rgba(246,236,208,.85)';cx.lineWidth=3;cx.strokeText(t.l,tx,ty);cx.fillStyle='#231a12';cx.fillText(t.l,tx,ty)}}
+  if(ok){t.box=[tx-5,ty-f/2-7,w+10,f+14];cx.strokeStyle='rgba(246,236,208,.85)';cx.lineWidth=3;cx.strokeText(t.l,tx,ty);cx.fillStyle='#231a12';cx.fillText(t.l,tx,ty)}}
  if(s<1.6&&s>.17){cx.textAlign='center';cx.font='italic 17px '+F;cx.letterSpacing='3px';for(const t of ST){const[x,y]=scr(t.p),w=t.w??=cx.measureText(t.l).width;if(!hit(x-w/2,y-9,w,18)){cx.fillStyle='rgba(75,45,30,.75)';cx.fillText(t.l,x,y)}}cx.letterSpacing='0px'}
  cx.textBaseline='middle';
  for(const a of A){const[x,y]=a.xy;{const[u,v]=scr(a.p);if(Math.hypot(u-x,v-y)>12){cx.strokeStyle='#2b2018';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(u,v);cx.stroke()}}if(x<-60||y<-60||x>vw+60||y>vh+60)continue;
@@ -184,6 +184,8 @@ let last=0,fps=[];const loop=t=>{if(walks.size)walkOn(t);if(ready&&dirty){dirty=
 // gestures
 const P=new Map();let grab=null,pressed=null,dragging=false,lift=0,fx=0,fy=0;const armyAt=(x,y)=>{let b=null,bd=38;for(const a of A){if(!a.xy)continue;const d=Math.hypot(a.xy[0]-x,a.xy[1]-8-y);if(d<bd){bd=d;b=a}}return b},pull=()=>campaign.drag(V.x+(fx-vw/2)/V.s,V.y+(fy-lift-vh/2)/V.s,fx,fy-lift),letGo=ok=>{if(!dragging)return;dragging=false;anim=null;cv.style.cursor='';campaign.drop(ok)};let g=null,moved=0,vel=[0,0],lt=0,lp=0,held=false,wait=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.offsetX,e.offsetY]);clearTimeout(lp);if(P.size>1){letGo(false);grab=null}if(P.size==1){moved=0;held=false;pressed=null;const w=armyAt(e.offsetX,e.offsetY);grab=e.button!=2&&w&&window.campaign?.can(w)?w:null;lift=e.pointerType=='mouse'?0:38;const x=e.offsetX,y=e.offsetY;if(e.button==2){held=true;region(x,y)}else lp=setTimeout(()=>{if(P.size==1&&moved<6){if(grab){pressed=grab;navigator.vibrate?.(15);return}held=true;navigator.vibrate?.(15);region(x,y)}},480)}anim=null;g=null});
+// a panel that opens under the finger must not take the same tap as a click
+cv.addEventListener('touchend',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),n=[e.offsetX,e.offsetY];
  if(P.size==1){const dx=n[0]-o[0],dy=n[1]-o[1];if(held)return;if(dragging){fx=n[0];fy=n[1];P.set(e.pointerId,n);pull();return}if(moved<9){if(Math.hypot(dx,dy)<9)return;moved=99;clearTimeout(lp);if(grab){dragging=true;cv.style.cursor='grabbing';fx=n[0];fy=n[1];P.set(e.pointerId,n);campaign.start(grab);pull();anim=()=>{const q=(v,m)=>v<46?v-46:v>m-46?v-m+46:0,a=q(fx,vw),c=q(fy-lift*.5,vh);if(a||c){V.x+=a*.22/V.s;V.y+=c*.22/V.s;clamp();pull()}};return}}V.x-=dx/V.s;V.y-=dy/V.s;vel=[dx,dy];P.set(e.pointerId,n);clamp()}
@@ -194,7 +196,9 @@ function zoomAt(x,y,f){const mx=V.x+(x-vw/2)/V.s,my=V.y+(y-vh/2)/V.s;V.s=Math.mi
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.offsetX,e.offsetY,Math.exp(-e.deltaY*.0015))},{passive:false});
 const glide=f=>{const s1=Math.min(MAX,Math.max(minS(),V.s*f));anim=()=>{const q=s1/V.s;zoomAt(vw/2,vh/2,Math.pow(q,.22));if(Math.abs(q-1)<.01){anim=null;keep()}}};
 $('zin').onclick=()=>glide(1.7);$('zout').onclick=()=>glide(1/1.7);
-function tap(x,y){const now=performance.now();const b=armyAt(x,y);
+function tap(x,y){const now=performance.now();let b=armyAt(x,y);
+ // the written name of a town opens the town, even with an army standing on it
+ if(b){const q=Object.values(T).find(t=>t.box&&x>t.box[0]&&x<t.box[0]+t.box[2]&&y>t.box[1]&&y<t.box[1]+t.box[3]);if(q&&(Math.abs(b.xy[0]-x)>26||y>b.xy[1]+25||y<b.xy[1]-38)&&window.campaign?.town?.(...q.p)){clearTimeout(wait);campaign.land([],...q.p);sel=null;lt=now;dirty=true;return}}
  clearTimeout(wait);if(b&&window.campaign?.tap){campaign.tap(b)}else if(b){sel=b;$('aname').textContent=b.n;$('atext').textContent=b.t;const dl=$('adl');dl.textContent='';for(const[k,v]of[['Commander',b.g],['Strength','about '+b.k+',000'],['Supply',b.sup]]){const a=document.createElement('dt'),c=document.createElement('dd');a.textContent=k;c.textContent=v;dl.append(a,c)}show('army')}
  else{if(now-lt<320)zoomAt(x,y,1.8);else{const q=at(x,y);const W0=world(x,y);wait=setTimeout(()=>q.sea!==undefined&&!window.campaign?.town?.(...W0)?sea(q.sea):q[0]&&!q[3]?page(q[0]):account(q,...W0),330)}sel=null}lt=now;dirty=true}
 function show(s){if(s)window.campaign?.hide();$('sheet').hidden=!s;for(const q of document.querySelectorAll('#sheet section'))q.hidden=q.id!='s-'+s;if(s!='army')sel=null;$('sheet').scrollTop=0;pad=s?$('sheet').offsetHeight:0;clamp();dirty=true}
