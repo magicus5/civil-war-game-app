@@ -7,13 +7,14 @@ import{succeed,the,who,fame,seenSkill,free,senior,cost,rate,last}from'./people.j
 import{favor,court,press,speak,lobby,appoint,sackCost,field,mood,ports}from'./home.js';
 import{act,recognitionOdds,offer,weigh,position}from'./abroad.js';
 import{decide,openDecisions}from'./war.js';
+import{promise}from'./rally.js';
 import{unseat,fillDesks,deskOf,rest}from'./staff.js';
 const near=(w,k,s,r)=>w.A.filter(a=>a.s===s&&miles(a.at,k)<r);
 const sum=(l,f)=>l.reduce((n,x)=>n+f(x),0);
 // what scouts would make of an enemy: right on average, wrong in each case
 // The report on one army stays the same all month, so asking twice does not change the answer.
 export const guess=(w,a)=>{const h=w.nat[other(a.s)].horse,r=((parseInt(a.id.slice(1))*7919+w.t*104729)%1000)/1000;return a.k*(.62+.3*h+r*(.93-.72*h))};
-export function worth(w,s,k){const p=spot(k),o=other(s);let v=p.v*p.v*.55;if(w.nat[o].seat===k)v+=s==='U'?8:6;if(w.nat[s].seat===k)v+=20;if(p.own===s&&w.at[k].own===o)v+=2.5+p.v*1.6;v+=roads(k).filter(q=>q[1].rail).length*.45;if(roads(k).some(q=>q[1].river))v+=s==='U'?1.3:.7;if(w.data.ports[k]&&s==='U')v+=w.data.ports[k][1]*1.3;if(s==='C'&&p.own==='U')v*=.42;return v}
+export function worth(w,s,k){const p=spot(k),o=other(s);let v=p.v*p.v*.55;if(w.nat[o].seat===k)v+=s==='U'?8:6;if(w.nat[s].seat===k)v+=20;if(p.own===s&&w.at[k].own===o)v+=2.5+p.v*1.6;v+=roads(k).filter(q=>q[1].rail).length*.45;if(roads(k).some(q=>q[1].river))v+=s==='U'?1.3:.7;if(w.data.ports[k]&&s==='U')v+=w.data.ports[k][1]*1.3;if(s==='C'&&p.own==='U')v*=.42;return v+promise(w,k,s)}
 // how a fight at k would look to the general who must make it
 export function odds(w,a,k,extra=0){const o=other(a.s),D=armiesAt(w,k,o),p=spot(k),g=w.at[k];if(!D.length)return{r:Math.log((strong(a)+extra)/Math.max(.4,g.gar*(1+works(w,k)*.8)*.7))+.2,D};
   const help=w.A.filter(x=>x.s===o&&!D.includes(x)&&!x.goal&&miles(x.at,k)<33);const his=(sum(D,d=>strong(d)*guess(w,d)/d.k)+sum(help,d=>strong(d)*.6)+(g.own===o?g.gar*.5:0))*w.nat[o].kit,dig=Math.max(...D.map(d=>Math.min(d.dug||0,4)))*.07+(g.own===o?works(w,k)*.12:0)+.09,l=link(a.at,k);return{r:Math.log((strong(a)+extra)*w.nat[a.s].kit/his)-dig-(l?.x?.1:0),D,his}}

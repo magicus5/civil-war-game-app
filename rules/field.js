@@ -4,6 +4,7 @@ import{board,spot,say,roads,link,armiesAt,other,route,lines,feed,fed,mend,breakR
 import{jockey,fight,grade,strong,sides,pickPlan,KIND,PLANS}from'./battle.js';
 import{who,last,the,The,rate,fall,senior,succeed,crew,learn,fame,officers,TRAITS}from'./people.js';
 import{mood}from'./home.js';
+import{rally,stirUp,join,part}from'./rally.js';
 import{aid,rest,doubled}from'./staff.js';
 export const army=(w,id)=>w.A.find(a=>a.id===id);
 export const num=k=>(k<1.5?'about 1,000':Math.round(k)+',000');
@@ -12,10 +13,10 @@ export const paceOf=(w,a)=>{const p=who(w,a.g);return clamp((p?.8+.045*p.move:.9
 let next=1;
 export function raise(w,s,at,k,g,name,q){const a={id:'a'+(w.ids=(w.ids||0)+1),s,zone:w.region(at),n:name,g,at,k,q:q??.28,m:.62,worn:0,dug:0,sup:0,staff:[],stance:'hold',pri:1};if(g){w.P[g].at='army'}w.A.push(a);crew(w,a);return a}
 export function dissolve(w,a,to){for(const g of officers(w,a))if(w.P[g].at==='army')rest(w,g);w.A=w.A.filter(x=>x!==a);for(const x of w.A)if(x.goal?.mate===a.id)x.goal=null}
-export function merge(w,a,b){const k=a.k+b.k,mix=f=>(a[f]*a.k+b[f]*b.k)/k;for(const f of['q','m','worn'])b[f]=mix(f);b.k=k;b.dug=Math.min(b.dug,1);const l=senior(w,[...new Set([...officers(w,a),...officers(w,b)])]);w.A=w.A.filter(x=>x!==a);
+export function merge(w,a,b){const k=a.k+b.k,mix=f=>(a[f]*a.k+b[f]*b.k)/k;for(const f of['q','m','worn'])b[f]=mix(f);b.k=k;join(a,b);b.dug=Math.min(b.dug,1);const l=senior(w,[...new Set([...officers(w,a),...officers(w,b)])]);w.A=w.A.filter(x=>x!==a);
   if(l[0]&&(!b.g||w.P[l[0]].rank>w.P[b.g].rank))b.g=l[0];for(const x of w.A)if(x.meet===a.id)x.meet=b.id===x.id?null:b.id;
   b.staff=l.filter(g=>g!==b.g).slice(0,4);for(const g of l)if(g!==b.g&&!b.staff.includes(g))rest(w,g);for(const x of w.A)if(x.goal?.mate===a.id)x.goal=null;return b}
-export function split(w,a,n,g,name){n=clamp(n,1,a.k-1);a.k-=n;const inStaff=a.staff.includes(g);a.staff=a.staff.filter(x=>x!==g);const b=raise(w,a.s,a.at,n,g,name,a.q);b.m=a.m;b.worn=a.worn;b.sup=a.sup;if(a.leg)b.at=a.at;return b}
+export function split(w,a,n,g,name){n=clamp(n,1,a.k-1);a.k-=n;const inStaff=a.staff.includes(g);a.staff=a.staff.filter(x=>x!==g);const b=raise(w,a.s,a.at,n,g,name,a.q);part(a,b);b.m=a.m;b.worn=a.worn;b.sup=a.sup;if(a.leg)b.at=a.at;return b}
 export const nameFor=(w,s,k,g)=>{const p=spot(k),l=w.data.customs[s],n='Army of '+(l[p.st]||'the '+p.l);return w.A.some(a=>a.n===n)?(g?last(w,g)+'’s command':'Force at '+p.l):n};
 // give an order. how: storm, careful, turn, or march
 export function order(w,a,to,how='careful',mate){if(a.at===to&&!mate){a.goal=null;a.leg=null;return null}const r=route(w,a.s,a.at,to,{k:a.k,pace:paceOf(w,a),shy:true})||null;if(!r)return null;
@@ -75,7 +76,7 @@ function arrive(w,a,k,boats){const P=w.at[k],p=spot(k);if(P.own==='N')violate(w,
   // too few to shut the place up: he looks at the walls and goes back
   if(strong(a)<P.gar*(.75+works(w,k)*.25)){const n=a.from&&a.from!==k&&w.at[a.from].own!=='N'&&!armiesAt(w,a.from,other(a.s)).length?a.from:escape(w,a.s,k);tell(w,'*','move',`${last(w,a.g)} came up to ${p.l} with ${num(a.k)} men, found the garrison too strong, and drew off.`,k);if(n&&!boats){a.at=n;return}if(n)a.at=n;return}
   P.siege={s:a.s,wk:0};tell(w,a.s,'siege',`${The(a.n)} is before ${p.l}, held by a garrison of ${num(P.gar)}.`,k,p.v>=4);tell(w,other(a.s),'siege',`${p.l} is under siege by ${num(a.k)} men.`,k,p.v>=3)}
-export function capture(w,k,a){const P=w.at[k],p=spot(k),was=P.own,lost=P.gar;if(was===other(a.s))w.nat[a.s].moved=w.t;P.own=a.s;P.siege=null;P.build=null;P.depot=null;const leave=p.own===a.s&&p.st!=='x'?Math.min(a.k*.06,.4+p.v*.2):Math.min(a.k*.1,.5+p.v*.45);a.k-=leave;P.gar=leave;P.since=w.t;
+export function capture(w,k,a){const P=w.at[k],p=spot(k),was=P.own,lost=P.gar;stirUp(w,k,a.s,.12+.13*p.v);if(was===other(a.s))w.nat[a.s].moved=w.t;P.own=a.s;P.siege=null;P.build=null;P.depot=null;const leave=p.own===a.s&&p.st!=='x'?Math.min(a.k*.06,.4+p.v*.2):Math.min(a.k*.1,.5+p.v*.45);a.k-=leave;P.gar=leave;P.since=w.t;
   if(lost>1.5){w.nat[was].lost.men+=lost*.8;tell(w,'*','fall',`The garrison of ${p.l}, ${num(lost)} men, has surrendered.`,k)}
   if(p.v>=3||k===w.nat[was]?.seat){mood(w,a.s,p.v*.38,`${p.l} taken`);mood(w,was,-p.v*.42,`${p.l} lost`);if(a.g){rate(w,a.g,'press',.35+p.v*.09,`Took ${p.l}`,'win');rate(w,a.g,'capital',.25,`Took ${p.l}`,'win')}w.nat[a.s].trend+=p.v*.5;w.nat[was].trend-=p.v*.5;tell(w,'*','city',`${p.l} has fallen to ${a.g?last(w,a.g):'the '+w.data.sides[a.s].adj+' army'}.`,k,1)}
   else tell(w,'*','town',`${w.data.sides[a.s].adj} troops hold ${p.l}.`,k);
@@ -127,6 +128,7 @@ function settle(w,c,L,D,b){const s=L[0].s,o=other(s),p=spot(c.at),W=L.concat(D);
   const gar=w.at[c.at].own===o?w.at[c.at].gar:0;share(L,b.lA,b.kA);share(D,b.lD*(1-gar/b.kD*.5),b.kD);
   w.nat[s].moved=w.t;w.nat[s].lost.men+=b.lA;w.nat[o].lost.men+=b.lD;w.nat[s].lost.m+=b.lA;w.nat[o].lost.m+=b.lD;
   for(const x of W)x.fought=w.t*28+w.day;for(const x of W)x.sore=w.t*28+w.day+(b.won==='-'?3:(b.won==='a')===(L.includes(x))?1:5);const win=b.won==='a'?L:b.won==='d'?D:[],lose=b.won==='a'?D:b.won==='d'?L:[];
+  if(b.won!=='-')stirUp(w,c.at,b.won==='a'?s:o,.35+size0(b)*.7);
   for(const x of lose)x.beat=w.t*28+w.day;
   for(const x of win)x.m=clamp(x.m+.05+b.margin*.06,0,1);for(const x of lose)x.m=clamp(x.m-.07-b.margin*.1,.05,1);
   for(const x of W)for(const g of officers(w,x)){const f=fall(w,g,(x===b.a||x===b.d?.035:.02)*(1+b.heat*4)*(g===x.g?.8:1.1),p.l);if(f){b.fell.push([x.s,g,f]);x.staff=x.staff.filter(y=>y!==g);if(x.g===g){succeed(w,x);x.half=0}}}
@@ -149,6 +151,7 @@ function settle(w,c,L,D,b){const s=L[0].s,o=other(s),p=spot(c.at),W=L.concat(D);
   const v=b.won==='-'?`Drawn battle at ${p.l}`:`${w.data.sides[b.won==='a'?s:o].adj} victory at ${p.l}`;tell(w,'*','battle',`${v}. Union losses ${men(s==='U'?b.lA:b.lD)}, Confederate ${men(s==='C'?b.lA:b.lD)}.`,c.at,b.kA+b.kD>25);
   w.shift=1;w.last=slim;if(w.me&&(b.kA+b.kD>=10||w.direct==='all'))w.stop={type:'report',b:slim}}
 export const men=k=>{const n=k*1000;return(n<1000?Math.max(50,Math.round(n/50)*50):n<10000?Math.round(n/100)*100:Math.round(n/500)*500).toLocaleString('en-US')};
+const size0=b=>clamp(Math.log10((b.kA+b.kD)/9),.1,1.15);
 // ---- the week: food, sickness, rest, recruits, sieges
 export const feeOf=(w,s,sup)=>[.0028,.0055,.016,.05][sup]*(month(w)<3||month(w)===11?1.3:1)+(w.nat[s].price>4?.0012*Math.min(6,w.nat[s].price/4):0)+(100-w.nat[s].will)*.00004;
 export function week(w){const ate={};const L={U:lines(w,'U'),C:lines(w,'C')};w.lines=null;mend(w);
@@ -161,7 +164,7 @@ export function week(w){const ate={};const L={U:lines(w,'U'),C:lines(w,'C')};w.l
   for(const k in w.at){const P=w.at[k];if(ate[k])P.bare=Math.min(.8,(P.bare||0)+.05*ate[k].k/plenty(w,k,ate[k].s));else if(P.bare)P.bare=Math.max(0,P.bare-.02*(month(w)>4&&month(w)<10?1.6:.6));
     if(P.build&&!P.siege&&!armiesAt(w,k,other(P.own)).length){P.dig=Math.min(P.build,Math.max(P.dig||0,spot(k).fort)+1/(9/(1+.8*aid(w,P.own,'works'))));if(P.dig>=P.build-.001){tell(w,P.own,'men',`The new works at ${say(k)} are finished.`,k,1);P.build=null}}
     if(P.depot?.left>0&&!P.siege&&--P.depot.left<=0)tell(w,P.own,'men',`The depot at ${say(k)} is stocked. Armies near it will be fed from there.`,k,1)}
-  for(const s of['U','C'])deal(w,s,L[s]);
+  rally(w,tell,men);for(const s of['U','C'])deal(w,s,L[s]);
   for(const k in w.at){const P=w.at[k],g=P.siege;if(!g)continue;const L1=armiesAt(w,k,g.s),D1=armiesAt(w,k,other(g.s));if(!L1.length){P.siege=null;continue}g.wk++;const a=L1.sort((x,y)=>y.k-x.k)[0],kA=L1.reduce((n,x)=>n+strong(x),0),wall=(P.gar+D1.reduce((n,x)=>n+x.k,0));
     a.k-=a.k*.008;P.gar*=.93;const fleet=w.nat[g.s].navy&&w.nat[g.s].ships>90&&roads(k).some(q=>q[1].sea||q[1].river)?1:0;
     if(!D1.length){if(happens('siege',siegeOdds(w,k,kA,P.gar,g.wk,fleet)))capture(w,k,a)}
