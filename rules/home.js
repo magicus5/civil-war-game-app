@@ -26,7 +26,7 @@ export function monthHome(w,tell){const T=trade(w);for(const s of['U','C']){cons
     const tax=(sail?13+N.tax*8:1.5+N.tax*3.4)*(.45+.55*kept)*(N.will/65)*(1+able(w,s,'treasury')),abroad=sail?5:T.got*9*(N.cotton??1);
     const loan=Math.max(0,(sail?34:13)*clamp((N.will-22)/42,0,1.25)*(1+able(w,s,'treasury')*2)*(sail?1:Math.max(.15,1-w.t*.022))+(N.loan||0));
     const gap=Math.max(0,need-tax-abroad-loan),paper=gap*(.25+.1875*N.print),owed=gap-paper;N.owed=owed/need;
-    const rise=paper/(sail?1250:470)+(sail?0:.012*(1-T.got))+N.war*(sail?.0006:.0025)-(gap?0:.004);N.price=Math.max(1,N.price*(1+rise));N.book={pay,make,fleet,need,tax,abroad,loan,paper,owed,rise};
+    const rise=paper/(sail?1250:185*(1+N.price/9))+(sail?0:.012*(1-T.got))+N.war*(sail?.0006:.0025)-(gap?0:.004);N.price=clamp(N.price*(1+rise),1,150);N.book={pay,make,fleet,need,tax,abroad,loan,paper,owed,rise};
     if(N.owed>.08)for(const a of w.A)if(a.s===s)a.m=clamp(a.m-N.owed*.09,.05,1);
     // arms
     const shops=w.data.shops[s].filter(k=>w.at[k].own===s).length/w.data.shops[s].length;const aim=sail?.9+.038*N.war:.79+.028*N.war+.095*Math.min(1,T.got)+.075*shops;N.kit+=(aim*(1-N.owed*.25)+able(w,s,'war')*.35-N.kit)*.16;

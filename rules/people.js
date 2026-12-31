@@ -17,7 +17,10 @@ export const TRAITS={ // what a habit does. Numbers multiply gains or losses, or
   fighter:{t:'fights wherever he is sent',win:{army:1.2}},
   outsider:{t:'has enemies in the old army',win:{press:.8},loss:{capital:1.3}}};
 export const who=(w,g)=>w.P[g];
-export const last=(w,g)=>g?w.P[g].last||w.P[g].name.split(' ').at(-1):'A senior officer';
+// a force's name inside a sentence
+export const the=n=>/^(\S+ )?\S+’s /.test(n)?n:'the '+n;
+export const The=n=>{const t=the(n);return t[0].toUpperCase()+t.slice(1)};
+export const last=(w,g)=>g?w.data.short?.[g]||w.P[g].name.split(' ').at(-1):'A senior officer';
 const trait=(p,k)=>(p.tr||[]).map(t=>TRAITS[t]?.[k]).filter(Boolean);
 // one entry for each cause. A second push for the same cause in the same week replaces nothing and is folded in.
 export function rate(w,g,ax,d,why,kind){const p=w.P[g];if(!p||!d)return;for(const t of trait(p,kind||'x'))d*=t[ax]||1;
@@ -40,7 +43,7 @@ export function monthPeople(w,tell){for(const g in w.P){const p=w.P[g];if(p.at==
     if(p.at==='wounded'&&w.t>=p.back){p.at='bench';p.note='';tell(p.side,'people',`${p.name} has recovered and asks for a command.`)}
     if(p.at==='captured'&&w.t>=p.back&&w.deal>25){p.at='bench';p.note='';tell(p.side,'people',`${p.name} has been exchanged and is free to serve.`)}
     if(p.at==='army'&&happens('fate',.0035)){const dead=happens('fate',.35);p.at=dead?'dead':'wounded';p.back=w.t+3;p.note=dead?'Died of fever.':'Ill.';vacate(w,g);tell(p.side,'people',dead?`${p.name} has died of fever.`:`${p.name} is ill and must rest for some months.`)}
-    if(p.at==='army'&&trait(p,'month').length&&(p.tr||[]).includes('quarrel')&&happens('quarrel',.07)){const a=w.A.find(a=>a.g===g||a.staff.includes(g));if(a){const o=a.g===g?a.staff[0]:a.g;if(o){rate(w,g,'capital',-.3,'A quarrel with '+last(w,o));rate(w,o,'capital',-.15,'A quarrel with '+last(w,g));a.m=clamp(a.m-.03,0,1);tell(p.side,'people',`${last(w,g)} and ${last(w,o)} are quarreling, and each has written to the capital about it.`)}}}}}
+    if(p.at==='army'&&trait(p,'month').length&&(p.tr||[]).includes('quarrel')&&happens('quarrel',.07)){const a=w.A.find(a=>a.g===g||a.staff.includes(g));if(a){const o=a.g===g?a.staff[0]:a.g;const pair=[g,o].sort().join();if(o&&!(w.t-(w.feud?.[pair]??-99)<8)){(w.feud??={})[pair]=w.t;rate(w,g,'capital',-.3,'A quarrel with '+last(w,o));rate(w,o,'capital',-.15,'A quarrel with '+last(w,g));a.m=clamp(a.m-.03,0,1);tell(p.side,'people',`${last(w,g)} and ${last(w,o)} are quarreling, and each has written to the capital about it.`)}}}}}
 export function vacate(w,g){for(const a of w.A){a.staff=a.staff.filter(x=>x!==g);if(a.g===g)succeed(w,a)}}
 // When every known officer has a post, someone comes up from the ranks, so an army is never without a commander.
 function colonel(w,s){const n=w.up=(w.up||0)+1,l=w.data.sides[s].ranks,id='up'+n,t=()=>clamp(4.6+swing('talent',1.3),2,8.5);w.P[id]={name:l[(n-1)%l.length],side:s,rank:1,since:w.t,fight:t(),move:t(),org:t(),bold:clamp(.5+swing('talent',.2),.05,.95),tr:[],rep:{press:0,army:0,capital:0},cav:0,known:.05,at:'bench',led:[],wins:0};return id}

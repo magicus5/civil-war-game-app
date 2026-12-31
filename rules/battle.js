@@ -17,7 +17,7 @@ export function jockey(w,L,D,at,how){const a=chief(w,L),d=chief(w,D),pa=who(w,a.
   if(d.moving)put('the other was on the march too',.35);
   put('tired men',-.5*(a.worn-d.worn));if(wet(w)<.7)put('mud',-.25);
   if(how==='turn')put('time spent on a wide march',.35);if(how==='storm')put('no time spent looking',-.5);
-  put('the choice of where to strike',.12);const luck=swing('ground',.62);why.push([luck>0?'luck':'bad luck',luck]);const x=total(why);
+  put('the choice of where to strike',.12);const luck=swing('ground',.62);why.push(['luck',luck]);const x=total(why);
   return{x,why:why.sort((p,q)=>Math.abs(q[1])-Math.abs(p[1])),a,d,met:d.moving,
     kind:d.moving?(x>.75?'caught':x<-.75?'ambush':'meeting'):x>1.2?'caught':x>.35?'side':x>-.8?'front':'ambush'}}
 export const KIND={caught:'caught him strung out and facing the wrong way',side:'came in on his weaker side',front:'found him ready, on ground he had chosen',ambush:'walked into a trap',meeting:'ran into him on the road, with neither side ready'};
@@ -37,27 +37,31 @@ export const PLANS={ // [label, words, strength, blood, risk (spread)]
 export const plan=(role,kind,id)=>PLANS[role][kind].find(p=>p[0]===id)||PLANS[role][kind][0];
 export function pickPlan(w,a,role,kind){const l=PLANS[role][kind],b=(who(w,a.g)?.bold??.5)+swing('fight',.18)-a.worn*.35;const s=l.slice().sort((p,q)=>p[4]-q[4]);return s[b<.36?0:b<.72?1:2][0]}
 // Both sides' strength as numbers with reasons. Used for the battle itself and, with guesses for the enemy, for advice.
+// past about a hundred thousand, men stand in the rear with no road to the front
+const front=k=>k<=100?1:(100+(k-100)*.5)/k;
 export function sides(w,L,D,at,kind){const a=chief(w,L),d=chief(w,D),EA=L.reduce((n,x)=>n+strong(x),0)*w.nat[a.s].kit,g=w.at[at],held=g.own===d.s,ED=(D.reduce((n,x)=>n+strong(x),0)+(held?g.gar*.6:0))*w.nat[d.s].kit,why=[],put=(t,v)=>{if(Math.abs(v)>.035)why.push([t,v])};
   const kA=L.reduce((n,x)=>n+x.k,0),kD=D.reduce((n,x)=>n+x.k,0)+(held?g.gar:0);
-  put(kA>kD?'greater numbers':'fewer men',Math.log(kA/kD));
+  const crowd=Math.log(front(kA)/front(kD));put('numbers',Math.log(kA/kD));put('more men than the ground could use',crowd);
   put('training, spirit, arms and food',Math.log(EA/ED)-Math.log(kA/kD));
   const pa=who(w,a.g),pd=who(w,d.g),big=(p,k)=>k>14+skill(p,'org')*11?-.1:0;
   put('the generals',.055*(skill(pa,'fight')-skill(pd,'fight'))+big(pa,kA)-big(pd,kD));
   const dig=clamp(Math.max(0,...D.map(x=>x.dug||0)),0,4)*.075+(held?works(w,at)*.13:0)+.1,l=a.from&&link(a.from,at);
-  put(kind==='caught'?'he was caught out of his lines':'the defender’s ground and works',-dig*HOLD[kind]-(kind==='front'?(l?.x?.12:0)+(l?.hill?.08:0):0)+(kind==='caught'?.12:0)+(kind==='ambush'?-.14:0));
-  const raw=L.reduce((n,x)=>n+x.q*x.k,0)/kA;if(raw<.47)put('new men, who find it hard to attack',-(.47-raw)*1.15);
+  put(kind==='caught'?'the defender caught out of his lines':'the defender’s ground and works',-dig*HOLD[kind]-(kind==='front'?(l?.x?.12:0)+(l?.hill?.08:0):0)+(kind==='caught'?.12:0)+(kind==='ambush'?-.14:0));
+  const raw=L.reduce((n,x)=>n+x.q*x.k,0)/kA;if(raw<.47)put('raw troops on the attack',-(.47-raw)*1.15);
   if(a.half)put('orders half-heartedly obeyed',-.09);if(l&&!l.road)put('the guns of the fleet',.12);
   return{a,d,kA,kD,EA,ED,why,x:total(why)}}
 export function fight(w,L,D,at,kind,pA,pD){const S=sides(w,L,D,at,kind),{a,d,kA,kD}=S,why=S.why;const PA=plan('a',kind,pA),PD=plan('d',kind,pD);
   const pv=PA[3]-PD[3];if(Math.abs(pv)>.03)why.push(['the plans of the two commanders',pv]);
-  const spread=.09+Math.hypot(PA[5],PD[5])*.75,luck=swing('fight',spread);why.push([luck>0?'the luck of the day':'bad luck',luck]);const r=total(why);
+  const spread=.09+Math.hypot(PA[5],PD[5])*.75,luck=swing('fight',spread);why.push(['the luck of the day',luck]);const r=total(why);
   const tiredA=L.reduce((n,x)=>n+x.worn*x.k,0)/kA,tiredD=D.reduce((n,x)=>n+x.worn*x.k,0)/Math.max(.1,kD),wreck=1+1.3*(tiredA+tiredD)/2+1.9*Math.min(tiredA,tiredD),green=(L.concat(D).reduce((n,x)=>n+x.q*x.k,0)/(kA+kD));
   const heat=.112*PA[4]*PD[4]*wreck*(.55+.75*green)*between('fight',.82,1.2)*(kind==='meeting'?1.05:1)*(Math.min(kA,kD)<6?.8:1);
-  const uphill=kind==='front'||kind==='ambush'?1.22:1,cap=.42;
-  let lA=Math.min(kA*clamp(heat*Math.exp(-.62*r)*uphill,.004,cap),kD*.85),lD=Math.min(kD*clamp(heat*Math.exp(.62*r)*(kind==='caught'?1.25:1),.004,cap),kA*.85);
+  const uphill=kind==='front'||kind==='ambush'?1.22:1,cap=.3;
+  let lA=Math.min(kA*clamp(heat*Math.exp(-.45*r)*uphill,.004,cap),kD*.42*clamp(5*kD/kA,.25,1)),lD=Math.min(kD*clamp(heat*Math.exp(.45*r)*(kind==='caught'?1.25:1),.004,cap),kA*.42*clamp(5*kA/kD,.25,1));
   const edge=.07+.38*Math.min(tiredA,tiredD); // two tired armies seldom settle anything
   const slip=['away','back','demo'].includes(PD[0])&&r<.5,won=r>edge?'a':r<-edge?'d':slip?'a':'-';
-  const margin=Math.abs(r);let rout=0;if(won!=='-'&&margin>.42){const fresh=won==='a'?tiredA:tiredD;rout=clamp((margin-.42)*.22*(1.2-fresh*1.4),0,.12);if(won==='a')lD+=kD*rout;else lA+=kA*rout}
+  const margin=Math.abs(r);let rout=0;if(won!=='-'&&margin>.42){const fresh=won==='a'?tiredA:tiredD;rout=clamp((margin-.42)*.22*(1.2-fresh*1.4),0,.12)*(['away','back'].includes((won==='a'?PD:PA)[0])?.3:1);if(won==='a')lD+=kD*rout;else lA+=kA*rout}
+  // even a rout costs the winner something
+  if(won==='a')lA=Math.max(lA,Math.min(lD*.26,kA*.2));if(won==='d')lD=Math.max(lD,Math.min(lA*.2,kD*.2));
   return{at,kind,a,d,kA,kD,lA,lD,r,won,margin,rout,why:why.sort((p,q)=>Math.abs(q[1])-Math.abs(p[1])),pA:PA[0],pD:PD[0],wreck,tiredA,tiredD,heat}}
 // 0 disaster, 1 setback, 2 victory, 3 crushing victory, as the given side sees it
-export function grade(b,s){const me=b.a.s===s?'a':'d',mine=me==='a'?b.lA/b.kA:b.lD/b.kD,his=me==='a'?b.lD/b.kD:b.lA/b.kA;if(b.won==='-')return 1;const v=b.won===me;const big=b.margin>.5||b.taken>3||(v?his:mine)>.24;return v?(big?3:2):(big?0:1)}
+export function grade(b,s){const me=b.a.s===s?'a':'d',mine=me==='a'?b.lA/b.kA:b.lD/b.kD,his=me==='a'?b.lD/b.kD:b.lA/b.kA;if(b.won==='-')return 1;const v=b.won===me;const big=b.margin>.5||b.taken>3||(v?his:mine)>.24;const left=['away','back'].includes(me==='a'?b.pA:b.pD);return v?(big?3:2):big&&!(left&&mine<.3&&!(b.taken>3))?0:1}

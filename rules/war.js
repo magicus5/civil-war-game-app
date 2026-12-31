@@ -32,7 +32,7 @@ export function tick(w){if(w.stop||w.over||w.phase!=='run')return;
   if(w.shift){w.shift=0;const b=w.last;for(const s of['U','C'])if(s!==w.me&&w.day<26)replan(w,s,b)}
   if(w.day>=28){close(w);return}
   day(w);w.day++;if(w.day%7===0)w.late=1;
-  if(w.late&&!w.q.length){w.late=0;week(w);if(w.day<28)for(const s of['U','C'])if(s!==w.me)replan(w,s,null)}
+  if(w.late&&!w.q.length){w.late=0;week(w);if(w.day<28&&(!w.me||w.day%14===0))for(const s of['U','C'])if(s!==w.me)replan(w,s,null)}
   if(w.me&&!w.stop&&!w.q.length)alarm(w)}
 // the player is woken when an enemy army comes close to a city that matters and new orders could still help
 function alarm(w){if(w.day>25)return;for(const k in board().places){const p=spot(k);if(w.at[k].own!==w.me||p.v<4&&w.nat[w.me].seat!==k&&!w.data.ports[k]||w.warned?.[k]===w.t)continue;const f=w.A.find(a=>a.s!==w.me&&(a.leg?a.leg.to===k||a.goal?.to===k&&miles(a.at,k)<70:0)&&!a.leg.pass&&a.k>(p.v<4?2:6)&&(p.v>=4||w.nat[w.me].seat===k||a.leg?.m==='water'));if(f){const sea=f.leg?.m==='water';(w.warned??={})[k]=w.t;const have=w.A.filter(a=>a.s===w.me&&a.at===k);if(have.reduce((n,a)=>n+a.k,0)>f.k*1.2)continue;w.stop={type:'alarm',at:k,k:Math.round(f.k*between('scouts',.8,1.3)),from:f.at,sea};return}}}
